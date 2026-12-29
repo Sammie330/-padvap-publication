@@ -500,6 +500,1157 @@ th{background:#f7f8fa;color:#66758a}
 </div>
 
 <script>
+// PADVAP VERSION 4 - PART 2
+// Core data, customer setup, catalogue, sales and invoices
+
+const PADVAP = {
+ schools: [],
+ books: [],
+ sales: [],
+ purchases: [],
+ expenses: [],
+ returns: [],
+ transfers: [],
+ staff: [],
+ approvals: [],
+ priceHistory: [],
+ receivables: []
+};
+
+let saleCart = [];
+let transferCart = [];
+let invoiceCounter = 1;
+
+const $ = id => document.getElementById(id);
+
+function money(n) {
+ return '₦' + Number(n || 0).toLocaleString('en-NG');
+}
+
+function safe(value) {
+ return String(value ?? '').replace(/[&<>"']/g, c => ({
+ '&':'&amp;','<':'&lt;','>':'&gt;',
+ '"':'&quot;',"'":'&#39;'
+ })[c]);
+}
+
+function addRow(id, values) {
+ const body = $(id);
+ if (!body) return;
+ const tr = document.createElement('tr');
+ values.forEach(value => {
+  const td = document.createElement('td');
+  td.innerHTML = value;
+  tr.appendChild(td);
+ });
+ body.appendChild(tr);
+}
+
+function branchKey(branch) {
+ if (branch.includes('Ibadan')) return 'ibadan';
+ if (branch.includes('Akwa')) return 'akwa';
+ return 'asaba';
+}
+
+function requestApproval(type, details, branch, callback) {
+ const item = {
+  id:'APR-' + String(PADVAP.approvals.length + 1).padStart(4,'0'),
+  type,details,branch,
+  date:new Date().toLocaleString(),
+  status:'Pending',
+  callback
+ };
+ PADVAP.approvals.push(item);
+ renderApprovals();
+ updateDashboard();
+ return item;
+}
+
+// CUSTOMER / SCHOOL MANAGEMENT
+
+$('addSchool').addEventListener('click', () => {
+ const name = $('schoolName').value.trim();
+ const email = $('schoolEmail').value.trim();
+ const phone = $('schoolPhone').value.trim();
+ const address = $('schoolAddress').value.trim();
+
+ if (!name || !phone || !address) {
+  alert('Enter school name, phone number and address.');
+  return;
+ }
+
+ const school = {
+  code:'PAD-SCH-' + String(PADVAP.schools.length + 1).padStart(4,'0'),
+  name,email,phone,address
+ };
+
+ PADVAP.schools.push(school);
+ addRow('schoolsTable',[
+  safe(school.code),safe(name),safe(phone),safe(address)
+ ]);
+
+ const option = document.createElement('option');
+ option.value = school.code;
+ option.label = name + ' - ' + school.code;
+ $('schoolOptions').appendChild(option);
+
+ $('schoolName').value = '';
+ $('schoolEmail').value = '';
+ $('schoolPhone').value = '';
+ $('schoolAddress').value = '';
+
+ alert('School registered. School code: ' + school.code);
+});
+
+$('schoolSearch').addEventListener('change', () => {
+ const value = $('schoolSearch').value.trim().toLowerCase();
+ const school = PADVAP.schools.find(s =>
+  s.code.toLowerCase() === value ||
+  s.name.toLowerCase() === value
+ );
+
+ if (!school) {
+  $('saleCustomer').value = '';
+  $('saleSchoolCode').value = '';
+  alert('School not found. Register the school in Setup first.');
+  return;
+ }
+
+ $('saleCustomer').value = school.name;
+ $('saleSchoolCode').value = school.code;
+});
+
+// BOOK CATALOGUE AND PRICING
+
+function getBook(id) {
+ return PADVAP.books.find(b => b.id === id);
+}
+
+function getBookPrice(book, branch) {
+ const key = branchKey(branch);
+ return Number(book.prices[key] || 0);
+}
+
+function refreshBookSelects() {
+ const selectors = [
+  'saleBookSelect','adjustBook','returnBook',
+  'purchaseBook','transferBook','priceBook'
+ ];
+
+ selectors.forEach(id => {
+  const select = $(id);
+  if (!select) return;
+  const previous = select.value;
+  select.innerHTML = '<option value="">Choose a book</option>';
+
+  PADVAP.books.forEach(book => {
+   const option = document.createElement('option');
+   option.value = book.id;
+   option.textContent = book.title;
+   select.appendChild(option);
+  });
+
+  if (previous && getBook(previous)) select.value = previous;
+ });
+}
+
+function renderCatalogue() {
+ $('catalogueTable').innerHTML = '';
+ $('inventoryTable').innerHTML = '';
+
+ PADVAP.books.forEach(book => {
+  addRow('catalogueTable',[
+   safe(book.title),
+   safe(book.category),
+   money(book.prices.ibadan),
+   money(book.prices.akwa),
+   money(book.prices.asaba)
+  ]);
+
+  addRow('inventoryTable',[
+   safe(book.title),
+   book.stock.ibadan,
+   book.stock.akwa,
+   book.stock.asaba,
+   '<span class="status">Catalogue price</span>'
+  ]);
+ });
+
+ refreshBookSelects();
+ updateDashboard();
+}
+
+$('addBook').addEventListener('click', () => {
+ const title = $('newBookTitle').value.trim();
+
+ if (!title) {
+  alert('Enter the book title.');
+  return;
+ }
+
+ if (PADVAP.books.some(b => b.title.toLowerCase() === title.toLowerCase())) {
+  alert('This book title already exists.');
+  return;
+ }
+
+ const book = {
+  id:'BOOK-' + String(PADVAP.books.length + 1).padStart(4,'0'),
+  title,
+  category:$('newBookCategory').value,
+  prices:{
+   ibadan:Number($('priceIbadan').value),
+   akwa:Number($('priceAkwa').value),
+   asaba:Number($('priceAsaba').value)
+  },
+  stock:{
+   ibadan:Number($('stockIbadan').value || 0),
+   akwa:Number($('stockAkwa').value || 0),
+   asaba:Number($('stockAsaba').value || 0)
+  }
+ };
+
+ if (Object.values(book.prices).some(p => p <= 0)) {
+  alert('Enter a valid price for all three branches.');
+  return;
+ }
+
+ PADVAP.books.push(book);
+ renderCatalogue();
+
+ [
+  'newBookTitle','priceIbadan','priceAkwa',
+  'priceAsaba','stockIbadan','stockAkwa','stockAsaba'
+ ].forEach(id => $(id).value = '');
+
+ alert('Book added successfully.');
+});
+
+// CSV BOOK UPLOAD
+
+$('downloadBookTemplate').addEventListener('click', () => {
+ const csv =
+ 'title,category,ibadanPrice,akwaPrice,asabaPrice,ibadanStock,akwaStock,asabaStock\n' +
+ 'Primary English,Primary English,2500,2600,2550,100,50,30\n' +
+ 'Primary Maths,Primary Mathematics,2800,2900,2850,100,50,30';
+
+ downloadFile('padvap-books-template.csv',csv);
+});
+
+$('bookCSV').addEventListener('change', async event => {
+ const file = event.target.files[0];
+ if (!file) return;
+
+ const text = await file.text();
+ const lines = text.split(/\r?\n/).filter(Boolean);
+
+ if (lines.length < 2) {
+  alert('The CSV file contains no book records.');
+  return;
+ }
+
+ const parseCSVLine = line =>
+  line.match(/("(?:[^"]|"")*"|[^,]*)(,|$)/g)
+   .map(v => v.replace(/,$/,'').replace(/^"|"$/g,'').replace(/""/g,'"'));
+
+ const records = lines.slice(1).map(parseCSVLine);
+ let added = 0;
+
+ records.forEach(row => {
+  if (!row[0] || PADVAP.books.some(b =>
+   b.title.toLowerCase() === row[0].toLowerCase()
+  )) return;
+
+  const prices = {
+   ibadan:Number(row[2]),
+   akwa:Number(row[3]),
+   asaba:Number(row[4])
+  };
+
+  if (Object.values(prices).some(p => !Number.isFinite(p) || p <= 0)) return;
+
+  PADVAP.books.push({
+   id:'BOOK-' + String(PADVAP.books.length + 1).padStart(4,'0'),
+   title:row[0],
+   category:row[1] || 'Other',
+   prices,
+   stock:{
+    ibadan:Number(row[5] || 0),
+    akwa:Number(row[6] || 0),
+    asaba:Number(row[7] || 0)
+   }
+  });
+  added++;
+ });
+
+ renderCatalogue();
+ event.target.value = '';
+ alert(added + ' books imported successfully.');
+});
+
+// PRICE CHANGE REVIEW AND APPROVAL
+
+$('requestPrice').addEventListener('click', () => {
+ const book = getBook($('priceBook').value);
+ const branch = $('priceBranch').value;
+ const newPrice = Number($('newPrice').value);
+
+ if (!book || !Number.isFinite(newPrice) || newPrice <= 0) {
+  alert('Select a book and enter a valid new price.');
+  return;
+ }
+
+ const key = branchKey(branch);
+ const oldPrice = book.prices[key];
+
+ if (oldPrice === newPrice) {
+  alert('The new price is the same as the current price.');
+  return;
+ }
+
+ const difference = newPrice - oldPrice;
+ const confirmed = confirm(
+  'PRICE CHANGE REVIEW\n\n' +
+  'Book: ' + book.title + '\n' +
+  'Branch: ' + branch + '\n' +
+  'Old price: ' + money(oldPrice) + '\n' +
+  'New price: ' + money(newPrice) + '\n' +
+  'Difference: ' + money(difference) +
+  '\n\nSubmit for admin approval?'
+ );
+
+ if (!confirmed) return;
+
+ requestApproval(
+  'Price Change',
+  book.title + ': ' + money(oldPrice) + ' to ' + money(newPrice),
+  branch,
+  () => {
+   book.prices[key] = newPrice;
+   PADVAP.priceHistory.push({
+    book:book.title,branch,oldPrice,newPrice,
+    date:new Date().toLocaleString()
+   });
+   renderCatalogue();
+  }
+ );
+
+ $('newPrice').value = '';
+ alert('Price change submitted for approval.');
+});
+
+// SALES CART
+
+function renderSaleCart() {
+ const body = $('saleCart');
+ body.innerHTML = '';
+
+ const branch = $('saleBranch').value;
+ let subtotal = 0;
+
+ saleCart.forEach((item,index) => {
+  const book = getBook(item.bookId);
+  const price = getBookPrice(book,branch);
+  const total = price * item.qty;
+  subtotal += total;
+
+  addRow('saleCart',[
+   safe(book.title),
+   item.qty,
+   money(price),
+   money(total),
+   '<button class="btn danger" data-remove-sale="' + index + '">Remove</button>'
+  ]);
+ });
+
+ const discount = Number($('saleDiscount').value || 0);
+ const grand = Math.max(0,subtotal-discount);
+
+ $('saleSubtotal').textContent = money(subtotal);
+ $('saleDiscountView').textContent = money(discount);
+ $('saleGrandTotal').textContent = money(grand);
+}
+
+$('addSaleBook').addEventListener('click', () => {
+ const bookId = $('saleBookSelect').value;
+ const qty = Number($('saleBookQty').value);
+ const book = getBook(bookId);
+
+ if (!book || !Number.isInteger(qty) || qty < 1) {
+  alert('Choose a book and enter a valid quantity.');
+  return;
+ }
+
+ const branch = $('saleBranch').value;
+ const key = branchKey(branch);
+ const existing = saleCart.find(x => x.bookId === bookId);
+ const required = qty + (existing ? existing.qty : 0);
+
+ if (book.stock[key] < required) {
+  alert('Insufficient stock. Available: ' + book.stock[key]);
+  return;
+ }
+
+ if (existing) existing.qty += qty;
+ else saleCart.push({bookId,qty});
+
+ renderSaleCart();
+ $('saleBookQty').value = 1;
+});
+
+$('saleCart').addEventListener('click', event => {
+ const button = event.target.closest('[data-remove-sale]');
+ if (!button) return;
+ saleCart.splice(Number(button.dataset.removeSale),1);
+ renderSaleCart();
+});
+
+$('saleBranch').addEventListener('change', renderSaleCart);
+$('saleDiscount').addEventListener('input', renderSaleCart);
+
+$('clearSale').addEventListener('click', () => {
+ saleCart = [];
+ renderSaleCart();
+ $('saleSearch').value = '';
+ $('saleCustomer').value = '';
+ $('saleSchoolCode').value = '';
+ $('schoolSearch').value = '';
+ $('saleDiscount').value = 0;
+});
+
+// SALES SUBMISSION AND INVOICES
+
+$('submitSale').addEventListener('click', () => {
+ const school = PADVAP.schools.find(s =>
+  s.code === $('saleSchoolCode').value
+ );
+
+ if (!school) {
+  alert('Select a registered customer or school.');
+  return;
+ }
+
+ if (!saleCart.length) {
+  alert('Add at least one book.');
+  return;
+ }
+
+ const branch = $('saleBranch').value;
+ const key = branchKey(branch);
+ const items = saleCart.map(item => {
+  const book = getBook(item.bookId);
+  const price = getBookPrice(book,branch);
+  return {
+   bookId:book.id,
+   title:book.title,
+   qty:item.qty,
+   price,
+   total:price*item.qty
+  };
+ });
+
+ for (const item of items) {
+  if (getBook(item.bookId).stock[key] < item.qty) {
+   alert('Insufficient stock for ' + item.title);
+   return;
+  }
+ }
+
+ const subtotal = items.reduce((s,x) => s+x.total,0);
+ const discount = Number($('saleDiscount').value || 0);
+
+ if (discount < 0 || discount > subtotal) {
+  alert('Check the discount amount.');
+  return;
+ }
+
+ const total = subtotal-discount;
+ const payment = $('salePayment').value;
+
+ const sale = {
+  invoice:'PAD-INV-' + String(invoiceCounter++).padStart(5,'0'),
+  school,
+  branch,
+  items,
+  subtotal,
+  discount,
+  total,
+  payment,
+  date:new Date().toLocaleString(),
+  status:'Pending'
+ };
+
+ const confirmSale = confirm(
+  'SALES CONFIRMATION\n\n' +
+  'Customer: ' + school.name + '\n' +
+  'Books: ' + items.length + '\n' +
+  'Subtotal: ' + money(subtotal) + '\n' +
+  'Discount: ' + money(discount) + '\n' +
+  'Total: ' + money(total) + '\n\n' +
+  'Submit this sale for approval?'
+ );
+
+ if (!confirmSale) return;
+
+ requestApproval(
+  'Sale',
+  sale.invoice + ' - ' + school.name + ' - ' + money(total),
+  branch,
+  () => {
+   items.forEach(item => {
+    getBook(item.bookId).stock[key] -= item.qty;
+   });
+
+   sale.status = 'Approved';
+   renderCatalogue();
+   renderSales();
+   renderReceivables();
+   updateDashboard();
+  }
+ );
+
+ PADVAP.sales.push(sale);
+ renderSales();
+ saleCart = [];
+ renderSaleCart();
+
+ alert('Sale submitted. Invoice: ' + sale.invoice);
+});
+
+function renderSales() {
+ $('salesTable').innerHTML = '';
+
+ PADVAP.sales.forEach((sale,index) => {
+  addRow('salesTable',[
+   safe(sale.invoice),
+   safe(sale.school.name),
+   safe(sale.branch),
+   money(sale.total),
+   '<span class="status ' +
+    (sale.status === 'Approved'?'approved':'') +
+    '">' + safe(sale.status) + '</span>',
+   '<button class="btn light" data-print-sale="' + index + '">Print Invoice</button>'
+  ]);
+ });
+}
+
+$('salesTable').addEventListener('click',event => {
+ const button = event.target.closest('[data-print-sale]');
+ if (!button) return;
+ printInvoice(PADVAP.sales[Number(button.dataset.printSale)]);
+});
+
+function printInvoice(sale) {
+ if (!sale) return;
+
+ const rows = sale.items.map(item =>
+  '<tr><td>' + safe(item.title) + '</td><td>' +
+  item.qty + '</td><td>' + money(item.price) +
+  '</td><td>' + money(item.total) + '</td></tr>'
+ ).join('');
+
+ const win = window.open('','_blank');
+
+ if (!win) {
+  alert('Allow pop-ups to print invoices.');
+  return;
+ }
+
+ win.document.write(`
+ <!DOCTYPE html>
+ <html><head><title>${safe(sale.invoice)}</title>
+ <style>
+ body{font-family:Arial;padding:30px;color:#222}
+ h1{color:#14243a}
+ table{width:100%;border-collapse:collapse;margin-top:25px}
+ th,td{padding:12px;border:1px solid #ddd;text-align:left}
+ .total{text-align:right;font-size:20px;font-weight:bold}
+ </style></head><body>
+ <h1>PADVAP PUBLICATION</h1>
+ <p>SALES INVOICE</p>
+ <h2>${safe(sale.invoice)}</h2>
+ <p><b>Customer:</b> ${safe(sale.school.name)}</p>
+ <p><b>School Code:</b> ${safe(sale.school.code)}</p>
+ <p><b>Address:</b> ${safe(sale.school.address)}</p>
+ <p><b>Branch:</b> ${safe(sale.branch)}</p>
+ <p><b>Date:</b> ${safe(sale.date)}</p>
+ <table><thead><tr><th>Book</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
+ <tbody>${rows}</tbody></table>
+ <p class="total">Subtotal: ${money(sale.subtotal)}</p>
+ <p class="total">Discount: ${money(sale.discount)}</p>
+ <p class="total">TOTAL: ${money(sale.total)}</p>
+ <p>Payment: ${safe(sale.payment)}</p>
+ <p>Thank you for your patronage.</p>
+ <script>window.onload=()=>window.print();<\/script>
+ </body></html>
+ `);
+ win.document.close();
+}
+
+// RECEIVABLES
+
+function renderReceivables() {
+ $('receivablesTable').innerHTML = '';
+
+ let total = 0;
+ let count = 0;
+
+ PADVAP.sales.filter(s => s.status === 'Approved').forEach(sale => {
+  const paid = sale.payment === 'Paid' ? sale.total : 0;
+  const balance = sale.total-paid;
+
+  if (balance > 0) {
+   total += balance;
+   count++;
+
+   addRow('receivablesTable',[
+    safe(sale.school.name),
+    safe(sale.invoice),
+    money(sale.total),
+    money(paid),
+    money(balance)
+   ]);
+  }
+ });
+
+ $('receivableTotal').textContent = money(total);
+ $('receivableCount').textContent = count;
+}
+
+// DOWNLOAD HELPERS
+
+function downloadFile(filename,content) {
+ const blob = new Blob([content],{type:'text/csv;charset=utf-8;'});
+ const url = URL.createObjectURL(blob);
+ const a = document.createElement('a');
+ a.href = url;
+ a.download = filename;
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+// INITIAL DISPLAY
+
+renderCatalogue();
+renderSaleCart();
+renderSales();
+renderReceivables();
+
 </script>
+// ==========================================
+// PADVAP MANAGEMENT SYSTEM — PART 3
+// Navigation, dashboards, approvals and modules
+// ==========================================
+
+const $ = id => document.getElementById(id);
+
+// ---------- NAVIGATION ----------
+document.querySelectorAll('[data-page]').forEach(button => {
+  button.addEventListener('click', () => {
+    const page = button.dataset.page;
+
+    document.querySelectorAll('.page').forEach(section => {
+      section.style.display = 'none';
+    });
+
+    const selected = document.getElementById(page);
+    if (selected) selected.style.display = 'block';
+
+    document.querySelectorAll('[data-page]').forEach(item => {
+      item.classList.remove('active');
+    });
+    button.classList.add('active');
+
+    if (page === 'dashboard') updateDashboard();
+    if (page === 'approvals') renderApprovals();
+  });
+});
+
+// Show dashboard initially
+document.querySelectorAll('.page').forEach(section => {
+  section.style.display = 'none';
+});
+if ($('dashboard')) $('dashboard').style.display = 'block';
+
+// ---------- DASHBOARD ----------
+function updateDashboard() {
+  const branch = $('dashboardBranch')?.value || 'All';
+
+  const sales = PADVAP.sales.filter(s =>
+    branch === 'All' || s.branch === branch
+  );
+
+  const expenses = PADVAP.expenses.filter(e =>
+    branch === 'All' || e.branch === branch
+  );
+
+  const stock = PADVAP.books.reduce((total, book) => {
+    return total + ['Ibadan', 'Akwa', 'Asaba'].reduce((sum, b) => {
+      if (branch !== 'All' && b !== branch) return sum;
+      return sum + Number(book.stock?.[b] || 0);
+    }, 0);
+  }, 0);
+
+  if ($('dashSales')) {
+    $('dashSales').textContent = money(
+      sales.filter(s => s.status === 'Approved')
+        .reduce((sum, s) => sum + Number(s.total || 0), 0)
+    );
+  }
+
+  if ($('dashExpenses')) {
+    $('dashExpenses').textContent = money(
+      expenses.filter(e => e.status === 'Approved')
+        .reduce((sum, e) => sum + Number(e.amount || 0), 0)
+    );
+  }
+
+  if ($('dashStock')) $('dashStock').textContent = stock;
+  if ($('dashApprovals')) {
+    $('dashApprovals').textContent =
+      PADVAP.approvals.filter(a => a.status === 'Pending').length;
+  }
+
+  if ($('recentActivity')) {
+    $('recentActivity').innerHTML = PADVAP.approvals
+      .slice(-8).reverse().map(a =>
+        `<tr><td>${safe(a.type)}</td>
+        <td>${safe(a.branch)}</td>
+        <td>${safe(a.status)}</td></tr>`
+      ).join('');
+  }
+}
+
+$('dashboardBranch')?.addEventListener('change', updateDashboard);
+
+// ---------- APPROVALS ----------
+function renderApprovals() {
+  if (!$('approvalsTable')) return;
+
+  $('approvalsTable').innerHTML = PADVAP.approvals.map((a, i) => `
+    <tr>
+      <td>${safe(a.type)}</td>
+      <td>${safe(a.branch)}</td>
+      <td>${safe(a.details)}</td>
+      <td>${safe(a.status)}</td>
+      <td>
+        ${a.status === 'Pending' ? `
+          <button onclick="approveRequest(${i})">Approve</button>
+          <button onclick="rejectRequest(${i})">Reject</button>
+        ` : safe(a.approvedBy || '—')}
+      </td>
+    </tr>
+  `).join('');
+}
+
+function approveRequest(index) {
+  const item = PADVAP.approvals[index];
+  if (!item || item.status !== 'Pending') return;
+
+  item.status = 'Approved';
+  item.approvedBy = 'Current Admin';
+  item.approvedAt = new Date().toLocaleString();
+
+  if (typeof item.callback === 'function') {
+    item.callback();
+  }
+
+  renderApprovals();
+  updateDashboard();
+  renderInventory?.();
+}
+
+function rejectRequest(index) {
+  const item = PADVAP.approvals[index];
+  if (!item || item.status !== 'Pending') return;
+
+  item.status = 'Rejected';
+  item.approvedBy = 'Current Admin';
+  item.approvedAt = new Date().toLocaleString();
+
+  renderApprovals();
+  updateDashboard();
+}
+
+// ---------- INVENTORY ADJUSTMENT ----------
+$('submitAdjustment')?.addEventListener('click', () => {
+  const book = PADVAP.books.find(b => b.id == $('adjustBook').value);
+  const branch = $('adjustBranch').value;
+  const qty = Number($('adjustQty').value);
+  const type = $('adjustType').value;
+
+  if (!book || !qty || qty < 1) {
+    alert('Select a book and enter a valid quantity.');
+    return;
+  }
+
+  requestApproval(
+    'Stock Adjustment',
+    `${book.title}: ${type} ${qty} units`,
+    branch,
+    () => {
+      book.stock[branch] = Number(book.stock[branch] || 0) +
+        (type === 'Add' ? qty : -qty);
+      renderInventory();
+      updateDashboard();
+    }
+  );
+
+  alert('Stock adjustment sent for approval.');
+});
+
+// ---------- RETURNS ----------
+$('submitReturn')?.addEventListener('click', () => {
+  const book = PADVAP.books.find(b => b.id == $('returnBook').value);
+  const qty = Number($('returnQty').value);
+  const branch = $('returnBranch').value;
+
+  if (!book || !qty || qty < 1) {
+    alert('Select a book and enter a valid return quantity.');
+    return;
+  }
+
+  const record = {
+    id: 'PAD-RET-' + String(PADVAP.returns.length + 1).padStart(4, '0'),
+    representative: $('returnRep').value,
+    book: book.title,
+    bookId: book.id,
+    branch,
+    qty,
+    condition: $('returnCondition').value,
+    reason: $('returnReason').value,
+    status: 'Pending'
+  };
+
+  PADVAP.returns.push(record);
+
+  requestApproval(
+    'Customer/Rep Return',
+    `${record.book}: ${qty} returned; condition: ${record.condition}`,
+    branch,
+    () => {
+      if (record.condition === 'Saleable') {
+        book.stock[branch] = Number(book.stock[branch] || 0) + qty;
+      }
+      record.status = 'Approved';
+      renderReturns();
+      renderInventory();
+      updateDashboard();
+    }
+  );
+
+  renderReturns();
+  alert('Return submitted for inspection and approval.');
+});
+
+function renderReturns() {
+  if (!$('returnsTable')) return;
+
+  $('returnsTable').innerHTML = PADVAP.returns.map(r => `
+    <tr>
+      <td>${safe(r.id)}</td>
+      <td>${safe(r.representative)}</td>
+      <td>${safe(r.book)}</td>
+      <td>${r.qty}</td>
+      <td>${safe(r.condition)}</td>
+      <td>${safe(r.branch)}</td>
+      <td>${safe(r.status)}</td>
+    </tr>
+  `).join('');
+}
+
+// ---------- PURCHASES ----------
+$('submitPurchase')?.addEventListener('click', () => {
+  const book = PADVAP.books.find(b => b.id == $('purchaseBook').value);
+  const qty = Number($('purchaseQty').value);
+  const cost = Number($('purchaseCost').value);
+  const branch = $('purchaseBranch').value;
+
+  if (!book || qty < 1 || cost < 0) {
+    alert('Enter valid purchase details.');
+    return;
+  }
+
+  const payment = $('purchasePayment').value;
+  const record = {
+    id: 'PAD-PUR-' + String(PADVAP.purchases.length + 1).padStart(4, '0'),
+    supplier: $('purchaseSupplier').value,
+    book: book.title,
+    bookId: book.id,
+    branch,
+    qty,
+    cost,
+    total: qty * cost,
+    payment,
+    status: 'Pending'
+  };
+
+  PADVAP.purchases.push(record);
+
+  requestApproval(
+    'Purchase',
+    `${book.title}: ${qty} units; total ${money(record.total)}`,
+    branch,
+    () => {
+      book.stock[branch] = Number(book.stock[branch] || 0) + qty;
+      record.status = 'Approved';
+      renderPurchases();
+      renderInventory();
+      updateDashboard();
+    }
+  );
+
+  renderPurchases();
+  alert('Purchase submitted for approval.');
+});
+
+function renderPurchases() {
+  if (!$('purchaseTable')) return;
+
+  $('purchaseTable').innerHTML = PADVAP.purchases.map(p => `
+    <tr>
+      <td>${safe(p.id)}</td>
+      <td>${safe(p.supplier)}</td>
+      <td>${safe(p.book)}</td>
+      <td>${p.qty}</td>
+      <td>${money(p.total)}</td>
+      <td>${safe(p.payment)}</td>
+      <td>${safe(p.status)}</td>
+    </tr>
+  `).join('');
+}
+
+// ---------- EXPENSES ----------
+$('submitExpense')?.addEventListener('click', () => {
+  const amount = Number($('expenseAmount').value);
+  if (!amount || amount <= 0) {
+    alert('Enter a valid expense amount.');
+    return;
+  }
+
+  const branch = $('expenseBranch').value;
+  const record = {
+    id: 'PAD-EXP-' + String(PADVAP.expenses.length + 1).padStart(4, '0'),
+    category: $('expenseCategory').value,
+    description: $('expenseDescription').value,
+    amount,
+    branch,
+    status: 'Pending'
+  };
+
+  PADVAP.expenses.push(record);
+
+  requestApproval(
+    'Expense',
+    `${record.category}: ${money(amount)} — ${record.description}`,
+    branch,
+    () => {
+      record.status = 'Approved';
+      renderExpenses();
+      updateDashboard();
+    }
+  );
+
+  renderExpenses();
+  alert('Expense submitted for approval.');
+});
+
+function renderExpenses() {
+  if (!$('expensesTable')) return;
+
+  $('expensesTable').innerHTML = PADVAP.expenses.map(e => `
+    <tr>
+      <td>${safe(e.id)}</td>
+      <td>${safe(e.category)}</td>
+      <td>${safe(e.description)}</td>
+      <td>${safe(e.branch)}</td>
+      <td>${money(e.amount)}</td>
+      <td>${safe(e.status)}</td>
+    </tr>
+  `).join('');
+}
+
+// ---------- STOCK TRANSFERS ----------
+let transferCartItems = [];
+
+$('addTransferBook')?.addEventListener('click', () => {
+  const book = PADVAP.books.find(b => b.id == $('transferBook').value);
+  const qty = Number($('transferQty').value);
+
+  if (!book || qty < 1) {
+    alert('Select a book and enter a valid quantity.');
+    return;
+  }
+
+  transferCartItems.push({ bookId: book.id, title: book.title, qty });
+  renderTransferCart();
+});
+
+function renderTransferCart() {
+  if (!$('transferCart')) return;
+
+  $('transferCart').innerHTML = transferCartItems.map((item, i) => `
+    <div>
+      ${safe(item.title)} — ${item.qty}
+      <button onclick="removeTransferItem(${i})">Remove</button>
+    </div>
+  `).join('');
+}
+
+function removeTransferItem(index) {
+  transferCartItems.splice(index, 1);
+  renderTransferCart();
+}
+
+$('submitTransfer')?.addEventListener('click', () => {
+  const from = $('transferFrom').value;
+  const to = $('transferTo').value;
+
+  if (!['Ibadan', 'Akwa'].includes(from) ||
+      !['Ibadan', 'Akwa'].includes(to) || from === to) {
+    alert('Transfers are only allowed between Ibadan and Akwa.');
+    return;
+  }
+
+  if (!transferCartItems.length) {
+    alert('Add books to the transfer list first.');
+    return;
+  }
+
+  const items = transferCartItems.map(item => ({ ...item }));
+  const insufficient = items.some(item => {
+    const book = PADVAP.books.find(b => b.id == item.bookId);
+    return !book || Number(book.stock[from] || 0) < item.qty;
+  });
+
+  if (insufficient) {
+    alert('Insufficient stock at the sending branch.');
+    return;
+  }
+
+  const record = {
+    id: 'PAD-TRF-' + String(PADVAP.transfers.length + 1).padStart(4, '0'),
+    from,
+    to,
+    items,
+    status: 'Pending'
+  };
+
+  PADVAP.transfers.push(record);
+
+  requestApproval(
+    'Stock Transfer',
+    items.map(i => `${i.title} (${i.qty})`).join(', '),
+    from,
+    () => {
+      items.forEach(item => {
+        const book = PADVAP.books.find(b => b.id == item.bookId);
+        book.stock[from] -= item.qty;
+        book.stock[to] = Number(book.stock[to] || 0) + item.qty;
+      });
+
+      record.status = 'Approved';
+      renderTransfers();
+      renderInventory();
+      updateDashboard();
+    }
+  );
+
+  transferCartItems = [];
+  renderTransferCart();
+  renderTransfers();
+  alert('Transfer submitted for approval.');
+});
+
+function renderTransfers() {
+  if (!$('transfersTable')) return;
+
+  $('transfersTable').innerHTML = PADVAP.transfers.map(t => `
+    <tr>
+      <td>${safe(t.id)}</td>
+      <td>${safe(t.from)}</td>
+      <td>${safe(t.to)}</td>
+      <td>${t.items.map(i => safe(i.title) + ' × ' + i.qty).join('<br>')}</td>
+      <td>${safe(t.status)}</td>
+    </tr>
+  `).join('');
+}
+
+// ---------- STAFF ----------
+$('addStaff')?.addEventListener('click', () => {
+  const name = $('staffName').value.trim();
+  const username = $('staffUsername').value.trim();
+
+  if (!name || !username) {
+    alert('Enter staff name and username.');
+    return;
+  }
+
+  if (PADVAP.staff.some(s => s.username.toLowerCase() === username.toLowerCase())) {
+    alert('That username already exists.');
+    return;
+  }
+
+  const staff = {
+    id: 'PAD-STAFF-' + String(PADVAP.staff.length + 1).padStart(4, '0'),
+    name,
+    username,
+    role: $('staffRole').value,
+    branch: $('staffBranch').value
+  };
+
+  PADVAP.staff.push(staff);
+  renderStaff();
+  alert('Staff record created. Staff ID: ' + staff.id);
+});
+
+function renderStaff() {
+  if (!$('staffTable')) return;
+
+  $('staffTable').innerHTML = PADVAP.staff.map(s => `
+    <tr>
+      <td>${safe(s.id || '—')}</td>
+      <td>${safe(s.name)}</td>
+      <td>${safe(s.username)}</td>
+      <td>${safe(s.role)}</td>
+      <td>${safe(s.branch)}</td>
+    </tr>
+  `).join('');
+}
+
+// ---------- SETUP: ROLE RESTRICTION (DEMO ONLY) ----------
+function applySetupVisibility() {
+  const role = $('currentRole')?.textContent?.trim() || 'Main Admin';
+  const setupButton = document.querySelector('[data-page="setup"]');
+
+  if (setupButton) {
+    setupButton.style.display = role === 'Main Admin' ? '' : 'none';
+  }
+}
+
+// ---------- REFRESH ALL TABLES ----------
+function refreshPADVAP() {
+  renderCatalogue();
+  renderSaleCart();
+  renderSales();
+  renderReceivables();
+  renderInventory();
+  renderReturns();
+  renderPurchases();
+  renderExpenses();
+  renderTransfers();
+  renderStaff();
+  renderApprovals();
+  updateDashboard();
+  applySetupVisibility();
+}
+
+// Fix clearSale if the optional search field is absent
+if (typeof clearSale === 'function') {
+  // No extra search field is required for clearing a sale.
+}
+
+// Initial render
+refreshPADVAP();
+
 </body>
 </html>
