@@ -6,1651 +6,358 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PADVAP PUBLICATION | Management System</title>
 <style>
-:root {
- --navy:#14243a;
- --navy2:#203957;
- --gold:#d5ad58;
- --bg:#f2f4f8;
- --white:#fff;
- --text:#263449;
- --muted:#78869a;
- --border:#e4e8ef;
- --green:#18865b;
- --red:#c64c4c;
-}
+:root{--navy:#14243a;--blue:#245b91;--gold:#d6a844;--bg:#f3f5f8;--white:#fff;--green:#16845b;--red:#c23d45;--text:#243247;--muted:#718096}
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:var(--bg);
- color:var(--text);
-}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}
-.topbar{
- height:66px;
- background:var(--navy);
- color:white;
- display:flex;
- align-items:center;
- justify-content:space-between;
- padding:0 24px;
- position:sticky;
- top:0;
- z-index:20;
-}
-.brand{font-size:19px;font-weight:bold}
-.brand small{display:block;color:var(--gold);font-size:10px;margin-top:4px;letter-spacing:2px}
-.topright{display:flex;align-items:center;gap:14px;font-size:13px}
-.layout{display:flex;min-height:calc(100vh - 66px)}
-.sidebar{
- width:245px;
- background:var(--navy);
- padding:18px 12px;
- flex-shrink:0;
-}
-.navlabel{
- color:#9eacc0;
- font-size:10px;
- letter-spacing:1.5px;
- padding:15px 12px 7px;
-}
-.navbtn{
- width:100%;
- border:0;
- color:#dce4ef;
- background:transparent;
- padding:12px;
- text-align:left;
- border-radius:7px;
- margin:2px 0;
- font-size:13px;
-}
-.navbtn:hover,.navbtn.active{
- background:var(--gold);
- color:var(--navy);
- font-weight:bold;
-}
-.main{flex:1;min-width:0;padding:26px}
-.page{display:none}
-.page.active{display:block}
-.pagehead{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:12px;
- flex-wrap:wrap;
- margin-bottom:22px;
-}
-h1{font-size:23px;margin:0 0 6px}
-.sub{color:var(--muted);font-size:13px}
-.cards{
- display:grid;
- grid-template-columns:repeat(4,minmax(140px,1fr));
- gap:14px;
- margin-bottom:22px;
-}
-.card,.panel{
- background:white;
- border-radius:10px;
- padding:18px;
- box-shadow:0 2px 8px #15243a0b;
-}
-.card small{color:var(--muted)}
-.card h2{font-size:23px;margin:12px 0 0;color:var(--navy)}
-.panel{margin-bottom:18px}
-.panel h3{margin:0 0 16px;font-size:16px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.formgrid{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:12px;
-}
-.field{margin-bottom:10px}
-label{display:block;font-size:12px;font-weight:bold;margin-bottom:6px}
-input,select,textarea{
- width:100%;
- padding:11px;
- border:1px solid var(--border);
- border-radius:6px;
- background:white;
- color:var(--text);
-}
-textarea{min-height:75px}
-.btn{
- border:0;
- background:var(--gold);
- color:var(--navy);
- border-radius:6px;
- padding:11px 15px;
- font-weight:bold;
- font-size:12px;
-}
-.btn.dark{background:var(--navy);color:white}
-.btn.light{background:#edf1f6;color:var(--navy)}
-.btn.danger{background:#fbe8e8;color:var(--red)}
-.btn.green{background:#e0f4e9;color:var(--green)}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.tablewrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:600px}
-th,td{
- padding:12px;
- border-bottom:1px solid var(--border);
- text-align:left;
- font-size:12px;
-}
-th{background:#f7f8fa;color:#66758a}
-.status{
- display:inline-block;
- padding:5px 8px;
- border-radius:20px;
- font-size:10px;
- background:#fff1d6;
- color:#946d1d;
-}
-.status.approved{background:#e2f4e9;color:var(--green)}
-.status.rejected{background:#fbe8e8;color:var(--red)}
-.notice{
- background:#fff5dc;
- border:1px solid #f0dfb5;
- padding:12px;
- border-radius:7px;
- font-size:12px;
- margin-bottom:15px;
-}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:var(--navy);color:white;padding:17px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h2{margin:0;font-size:19px;letter-spacing:.5px}
+header small{color:#d9e2ed}
+.app{display:flex;min-height:calc(100vh - 65px)}
+nav{width:220px;background:#1b304b;padding:14px 10px;flex-shrink:0}
+nav button{display:block;width:100%;text-align:left;padding:12px;border:0;background:transparent;color:#e4edf7;border-radius:7px;margin-bottom:4px;cursor:pointer;font-size:14px}
+nav button.active,nav button:hover{background:#315779;color:white}
+main{padding:20px;width:100%;min-width:0}
+h2,h3{margin-top:0}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:13px;margin-bottom:20px}
+.card{background:white;border-radius:10px;padding:17px;box-shadow:0 2px 8px #172b3d0d;margin-bottom:15px}
+.metric{font-size:25px;font-weight:bold;margin-top:10px;color:var(--navy)}
 .muted{color:var(--muted);font-size:12px}
+label{display:block;font-size:13px;font-weight:bold;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #d6dce4;border-radius:6px;background:white;font:14px Arial;color:var(--text)}
+textarea{min-height:65px}
+button{cursor:pointer}
+.btn{border:0;border-radius:6px;padding:10px 14px;background:var(--blue);color:white;font-weight:bold;margin:5px 4px 5px 0}
+.btn.gold{background:#b98725}.btn.green{background:var(--green)}.btn.red{background:var(--red)}.btn.gray{background:#667789}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:600px}
+th,td{padding:10px;border-bottom:1px solid #e7ebf0;text-align:left}
+th{background:#f0f3f7;color:#34465d}
+.tablewrap{overflow-x:auto}
+.tag{padding:4px 7px;border-radius:5px;background:#edf1f6;font-size:11px}
+.tag.green{background:#dff5e9;color:#087047}.tag.red{background:#ffe5e5;color:#a52c35}.tag.gold{background:#fff2d2;color:#8a5a00}
+.actions{white-space:nowrap}
+.notice{background:#fff7df;border-left:4px solid var(--gold);padding:12px;margin:12px 0;font-size:13px}
+hr{border:0;border-top:1px solid #e6eaf0;margin:18px 0}
 .hidden{display:none!important}
-.summary{
- display:flex;
- justify-content:space-between;
- align-items:center;
- padding:12px 0;
- border-bottom:1px solid var(--border);
-}
-.bigtotal{font-size:23px;font-weight:bold;color:var(--navy)}
-@media(max-width:900px){
- .cards{grid-template-columns:repeat(2,minmax(130px,1fr))}
- .sidebar{width:205px}
-}
-@media(max-width:650px){
- .topbar{padding:0 14px}
- .brand{font-size:16px}
- .layout{display:block}
- .sidebar{
-  width:100%;
-  display:flex;
-  overflow-x:auto;
-  padding:8px;
-  position:sticky;
-  top:66px;
-  z-index:15;
- }
- .navlabel{display:none}
- .navbtn{width:auto;white-space:nowrap;flex-shrink:0;padding:11px}
- .main{padding:15px}
- .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
- .card{padding:13px}
- .card h2{font-size:18px}
- .grid2{grid-template-columns:1fr}
- .formgrid{grid-template-columns:1fr}
- h1{font-size:20px}
-}
+@media(max-width:720px){.app{display:block}nav{width:100%;display:grid;grid-template-columns:repeat(2,1fr);gap:3px}nav button{font-size:12px;padding:10px;margin:0}main{padding:12px}header h2{font-size:16px}}
+@media print{header,nav,.no-print,.btn{display:none!important}.app{display:block}main{padding:0}.page{display:none!important}#printArea{display:block!important}.card{box-shadow:none}}
 </style>
 </head>
 <body>
-
-<header class="topbar">
- <div class="brand">
-  PADVAP PUBLICATION
-  <small>BUSINESS MANAGEMENT SYSTEM</small>
- </div>
- <div class="topright">
-  <span id="currentRole">ADMIN</span>
-  <span id="currentBranch">ALL BRANCHES</span>
- </div>
+<header>
+ <div><h2>PADVAP PUBLICATION</h2><small>Business Management System</small></div>
+ <div><small id="currentUser">Demo administrator</small></div>
 </header>
+<div class="app">
+<nav id="menu">
+<button class="active" onclick="showPage('dashboard',this)">Dashboard</button>
+<button onclick="showPage('sales',this)">Sales & Invoices</button>
+<button onclick="showPage('returns',this)">Goods Returns</button>
+<button onclick="showPage('inventory',this)">Inventory</button>
+<button onclick="showPage('purchases',this)">Purchases & Payables</button>
+<button onclick="showPage('expenses',this)">Expenses</button>
+<button onclick="showPage('transfers',this)">Stock Transfers</button>
+<button onclick="showPage('approvals',this)">Pending Approvals</button>
+<button onclick="showPage('staff',this)">Staff Management</button>
+<button onclick="showPage('setup',this)">Setup</button>
+</nav>
+<main>
 
-<div class="layout">
-<aside class="sidebar" id="sidebar">
- <div class="navlabel">MAIN MENU</div>
- <button class="navbtn active" data-page="dashboard">Dashboard</button>
- <button class="navbtn" data-page="sales">Sales</button>
- <button class="navbtn" data-page="inventory">Inventory</button>
- <button class="navbtn" data-page="returns">Sales Returns</button>
- <button class="navbtn" data-page="purchases">Purchases</button>
- <button class="navbtn" data-page="receivables">Receivables</button>
- <button class="navbtn" data-page="expenses">Expenses</button>
- <button class="navbtn" data-page="transfers">Stock Transfers</button>
- <button class="navbtn" data-page="approvals">Approvals</button>
- <button class="navbtn" data-page="staff">Staff</button>
- <button class="navbtn" data-page="setup">Setup</button>
-</aside>
-
-<main class="main">
-
-<section class="page active" id="dashboard">
- <div class="pagehead">
-  <div>
-   <h1>Management Dashboard</h1>
-   <div class="sub">PADVAP PUBLICATION overview</div>
-  </div>
-  <select id="dashboardBranch" style="width:auto">
-   <option>All Branches</option>
-   <option>Head Office - Ibadan</option>
-   <option>Akwa Branch</option>
-   <option>Asaba Branch</option>
-  </select>
- </div>
- <div class="cards">
-  <div class="card"><small>Total Sales</small><h2 id="dashSales">₦0</h2></div>
-  <div class="card"><small>Total Expenses</small><h2 id="dashExpenses">₦0</h2></div>
-  <div class="card"><small>Books in Stock</small><h2 id="dashStock">0</h2></div>
-  <div class="card"><small>Pending Approvals</small><h2 id="dashApprovals">0</h2></div>
- </div>
- <div class="grid2">
-  <div class="panel">
-   <h3>Branch Management</h3>
-   <div class="summary"><span>Head Office - Ibadan</span><b>Active</b></div>
-   <div class="summary"><span>Akwa Branch</span><b>Active</b></div>
-   <div class="summary"><span>Asaba Branch</span><b>Active</b></div>
-  </div>
-  <div class="panel">
-   <h3>Business Activity</h3>
-   <p class="muted">Recent transactions and pending activities will appear here.</p>
-   <div id="recentActivity">No activity recorded yet.</div>
-  </div>
- </div>
+<section id="dashboard" class="page active">
+<h2>Management Dashboard</h2>
+<div class="formgrid">
+<div><label>View branch</label><select id="dashBranch" onchange="renderAll()"><option value="all">All branches</option><option value="ibadan">Head Office – Ibadan</option><option value="akwa">Akwa Branch</option><option value="asaba">Asaba Branch</option></select></div>
+</div>
+<div class="grid">
+<div class="card"><div class="muted">Approved Sales</div><div class="metric" id="dashSales">₦0</div></div>
+<div class="card"><div class="muted">Expenses</div><div class="metric" id="dashExpenses">₦0</div></div>
+<div class="card"><div class="muted">Customer Receivables</div><div class="metric" id="dashReceivables">₦0</div></div>
+<div class="card"><div class="muted">Supplier Payables</div><div class="metric" id="dashPayables">₦0</div></div>
+<div class="card"><div class="muted">Pending Approvals</div><div class="metric" id="dashPending">0</div></div>
+<div class="card"><div class="muted">Registered Schools</div><div class="metric" id="dashSchools">0</div></div>
+</div>
+<div class="card"><h3>Branch Overview</h3><div class="tablewrap"><table><thead><tr><th>Branch</th><th>Sales</th><th>Expenses</th><th>Stock Items</th></tr></thead><tbody id="branchOverview"></tbody></table></div></div>
+<div class="card"><h3>Recent Activity</h3><div id="activityLog" class="muted">No activity yet.</div></div>
 </section>
 
-<section class="page" id="sales">
- <div class="pagehead">
-  <div><h1>Sales Management</h1><div class="sub">Create sales and print invoices</div></div>
- </div>
- <div class="panel">
-  <h3>Create New Sale</h3>
-  <div class="formgrid">
-   <div class="field"><label>Branch</label>
-    <select id="saleBranch">
-     <option>Head Office - Ibadan</option>
-     <option>Akwa Branch</option>
-     <option>Asaba Branch</option>
-    </select>
-   </div>
-   <div class="field"><label>Find School by Code or Name</label>
-    <input id="schoolSearch" list="schoolOptions" placeholder="Enter school code or name">
-    <datalist id="schoolOptions"></datalist>
-   </div>
-   <div class="field"><label>Customer / School</label><input id="saleCustomer" readonly placeholder="Select a registered school"></div>
-   <div class="field"><label>Customer Code</label><input id="saleSchoolCode" readonly></div>
-  </div>
-  <div class="notice">Book prices are retrieved from the catalogue according to the selected branch. Do not enter prices while creating sales.</div>
-  <h3>Books in This Sale</h3>
-  <div class="formgrid">
-   <div class="field"><label>Select Book</label>
-    <select id="saleBookSelect"><option value="">Choose a book</option></select>
-   </div>
-   <div class="field"><label>Quantity</label><input type="number" id="saleBookQty" min="1" value="1"></div>
-  </div>
-  <button class="btn" id="addSaleBook">+ Add Book to Sale</button>
-  <div class="tablewrap" style="margin-top:15px">
-   <table><thead><tr><th>Book</th><th>Quantity</th><th>Unit Price</th><th>Total</th><th>Action</th></tr></thead>
-   <tbody id="saleCart"></tbody></table>
-  </div>
-  <div class="formgrid" style="margin-top:15px">
-   <div class="field"><label>Discount (₦)</label><input id="saleDiscount" type="number" min="0" value="0"></div>
-   <div class="field"><label>Payment Status</label>
-    <select id="salePayment"><option>Paid</option><option>Part Payment</option><option>Unpaid</option></select>
-   </div>
-  </div>
-  <div class="summary"><b>Subtotal</b><strong id="saleSubtotal">₦0</strong></div>
-  <div class="summary"><b>Discount</b><strong id="saleDiscountView">₦0</strong></div>
-  <div class="summary"><b>Grand Total</b><span class="bigtotal" id="saleGrandTotal">₦0</span></div>
-  <div class="actions">
-   <button class="btn dark" id="submitSale">Submit Sale for Approval</button>
-   <button class="btn light" id="clearSale">Clear Sale</button>
-  </div>
- </div>
- <div class="panel">
-  <h3>Sales History</h3>
-  <div class="tablewrap"><table>
-   <thead><tr><th>Invoice</th><th>Customer</th><th>Branch</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
-   <tbody id="salesTable"></tbody>
-  </table></div>
- </div>
+<section id="sales" class="page">
+<h2>Sales & Invoices</h2>
+<div class="notice">Select a registered school and book. Prices are automatically loaded from the selected branch's catalogue. Sales require approval before stock is deducted.</div>
+<div class="card">
+<h3>Create Sale</h3>
+<div class="formgrid">
+<div><label>Branch</label><select id="saleBranch"><option value="ibadan">Head Office – Ibadan</option><option value="akwa">Akwa Branch</option><option value="asaba">Asaba Branch</option></select></div>
+<div><label>School / Customer</label><input id="saleCustomerSearch" list="schoolOptions" placeholder="Search school name or code"><datalist id="schoolOptions"></datalist></div>
+<div><label>Sales Representative</label><select id="saleRep"></select></div>
+</div>
+<hr>
+<h3>Add Books</h3>
+<div class="formgrid">
+<div><label>Book</label><select id="saleBook"></select></div>
+<div><label>Quantity</label><input id="saleQty" type="number" min="1" value="1"></div>
+<div><label>Branch price</label><input id="salePrice" readonly placeholder="Automatic price"></div>
+</div>
+<button class="btn" onclick="addSaleItem()">Add Book to Sale</button>
+<div class="tablewrap"><table><thead><tr><th>Book</th><th>Quantity</th><th>Unit Price</th><th>Total</th><th></th></tr></thead><tbody id="saleCart"></tbody></table></div>
+<div class="formgrid">
+<div><label>Discount type</label><select id="discountType"><option value="fixed">Fixed amount (₦)</option><option value="percent">Percentage (%)</option></select></div>
+<div><label>Discount value</label><input id="discountValue" type="number" min="0" value="0"></div>
+<div><label>Amount paid</label><input id="salePaid" type="number" min="0" value="0"></div>
+<div><label>Payment method</label><select id="saleMethod"><option>Cash</option><option>Bank Transfer</option><option>POS</option><option>Other</option></select></div>
+</div>
+<p><strong>Subtotal: <span id="saleSubtotal">₦0</span></strong></p>
+<p><strong>Discount: <span id="saleDiscount">₦0</span></strong></p>
+<p><strong>Total: <span id="saleTotal">₦0</span></strong></p>
+<button class="btn green" onclick="submitSale()">Submit Sale for Approval</button>
+<button class="btn gray" onclick="clearSale()">Clear Sale</button>
+</div>
+<div class="card"><h3>Sales Records & Invoices</h3><div class="tablewrap"><table><thead><tr><th>Invoice</th><th>School</th><th>Branch</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th></th></tr></thead><tbody id="salesTable"></tbody></table></div></div>
 </section>
 
-<section class="page" id="inventory">
- <div class="pagehead"><div><h1>Inventory Management</h1><div class="sub">Books, quantities and branch pricing</div></div></div>
- <div class="panel">
-  <h3>Book Catalogue</h3>
-  <p class="muted">Add titles and set branch prices in Setup. Inventory records should use catalogue prices.</p>
-  <div class="tablewrap"><table>
-   <thead><tr><th>Book Title</th><th>Ibadan Stock</th><th>Akwa Stock</th><th>Asaba Stock</th><th>Action</th></tr></thead>
-   <tbody id="inventoryTable"></tbody>
-  </table></div>
- </div>
- <div class="panel">
-  <h3>Stock Adjustment Request</h3>
-  <div class="formgrid">
-   <div class="field"><label>Book</label><select id="adjustBook"></select></div>
-   <div class="field"><label>Branch</label><select id="adjustBranch"><option>Head Office - Ibadan</option><option>Akwa Branch</option><option>Asaba Branch</option></select></div>
-   <div class="field"><label>Adjustment Type</label><select id="adjustType"><option>Add Stock</option><option>Remove Stock</option></select></div>
-   <div class="field"><label>Quantity</label><input id="adjustQty" type="number" min="1"></div>
-  </div>
-  <button class="btn" id="submitAdjustment">Request Stock Adjustment</button>
- </div>
+<section id="returns" class="page">
+<h2>Goods Returns</h2>
+<div class="card">
+<h3>Receive Returned Books</h3>
+<div class="formgrid">
+<div><label>Branch</label><select id="returnBranch"><option value="ibadan">Head Office – Ibadan</option><option value="akwa">Akwa Branch</option><option value="asaba">Asaba Branch</option></select></div>
+<div><label>Sales Representative</label><select id="returnRep"></select></div>
+<div><label>Book</label><select id="returnBook"></select></div>
+<div><label>Quantity</label><input id="returnQty" type="number" min="1" value="1"></div>
+<div><label>Condition</label><select id="returnCondition"><option value="saleable">Saleable</option><option value="inspection">Needs inspection</option><option value="damaged">Damaged</option></select></div>
+<div><label>Original invoice (optional)</label><input id="returnInvoice" placeholder="PAD-INV-00001"></div>
+</div>
+<label>Reason for return</label><textarea id="returnReason"></textarea>
+<button class="btn green" onclick="submitReturn()">Submit Return for Approval</button>
+</div>
+<div class="card"><h3>Return Records</h3><div class="tablewrap"><table><thead><tr><th>Return ID</th><th>Branch</th><th>Book</th><th>Quantity</th><th>Condition</th><th>Status</th></tr></thead><tbody id="returnsTable"></tbody></table></div></div>
 </section>
 
-<section class="page" id="returns">
- <div class="pagehead"><div><h1>Sales Representative Returns</h1><div class="sub">Receive returned books from sales representatives</div></div></div>
- <div class="panel">
-  <h3>Record Returned Books</h3>
-  <div class="formgrid">
-   <div class="field"><label>Sales Representative</label><select id="returnRep"></select></div>
-   <div class="field"><label>Branch</label><select id="returnBranch"><option>Head Office - Ibadan</option><option>Akwa Branch</option><option>Asaba Branch</option></select></div>
-   <div class="field"><label>Book</label><select id="returnBook"></select></div>
-   <div class="field"><label>Quantity</label><input id="returnQty" type="number" min="1"></div>
-   <div class="field"><label>Condition</label><select id="returnCondition"><option>Saleable</option><option>Damaged</option><option>Needs Inspection</option></select></div>
-   <div class="field"><label>Reason</label><input id="returnReason" placeholder="Reason for return"></div>
-  </div>
-  <button class="btn" id="submitReturn">Submit Return for Approval</button>
- </div>
- <div class="panel"><h3>Returns Register</h3>
-  <div class="tablewrap"><table><thead><tr><th>Representative</th><th>Book</th><th>Quantity</th><th>Condition</th><th>Status</th></tr></thead><tbody id="returnsTable"></tbody></table></div>
- </div>
+<section id="inventory" class="page">
+<h2>Inventory Management</h2>
+<div class="card"><h3>Stock by Branch</h3><div class="tablewrap"><table><thead><tr><th>Book</th><th>Branch</th><th>Quantity</th><th>Price</th><th></th></tr></thead><tbody id="inventoryTable"></tbody></table></div></div>
+<div class="card">
+<h3>Request Stock Adjustment</h3>
+<div class="formgrid">
+<div><label>Branch</label><select id="adjustBranch"><option value="ibadan">Ibadan</option><option value="akwa">Akwa</option><option value="asaba">Asaba</option></select></div>
+<div><label>Book</label><select id="adjustBook"></select></div>
+<div><label>Adjustment (+ or -)</label><input id="adjustQty" type="number"></div>
+</div>
+<label>Reason</label><input id="adjustReason">
+<button class="btn" onclick="requestAdjustment()">Request Adjustment Approval</button>
+</div>
+<div class="card">
+<h3>Request Price Change</h3>
+<div class="formgrid">
+<div><label>Book</label><select id="priceBook"></select></div>
+<div><label>Branch</label><select id="priceBranch"><option value="ibadan">Ibadan</option><option value="akwa">Akwa</option><option value="asaba">Asaba</option></select></div>
+<div><label>New Price (₦)</label><input id="newPrice" type="number" min="0"></div>
+</div>
+<button class="btn gold" onclick="requestPriceChange()">Submit Price Change for Approval</button>
+</div>
 </section>
 
-<section class="page" id="purchases">
- <div class="pagehead"><div><h1>Purchases</h1><div class="sub">Supplier orders and purchase records</div></div></div>
- <div class="panel">
-  <h3>Record Purchase</h3>
-  <div class="formgrid">
-   <div class="field"><label>Supplier</label><input id="purchaseSupplier"></div>
-   <div class="field"><label>Book / Item</label><select id="purchaseBook"></select></div>
-   <div class="field"><label>Branch</label><select id="purchaseBranch"><option>Head Office - Ibadan</option><option>Akwa Branch</option><option>Asaba Branch</option></select></div>
-   <div class="field"><label>Quantity</label><input id="purchaseQty" type="number" min="1"></div>
-   <div class="field"><label>Total Purchase Cost (₦)</label><input id="purchaseCost" type="number" min="0"></div>
-   <div class="field"><label>Payment Status</label><select id="purchasePayment"><option>Paid</option><option>Part Paid</option><option>Unpaid</option></select></div>
-  </div>
-  <button class="btn" id="submitPurchase">Submit Purchase for Approval</button>
- </div>
- <div class="panel"><h3>Purchase History</h3>
-  <div class="tablewrap"><table><thead><tr><th>Supplier</th><th>Book</th><th>Branch</th><th>Quantity</th><th>Cost</th><th>Status</th></tr></thead><tbody id="purchaseTable"></tbody></table></div>
- </div>
+<section id="purchases" class="page">
+<h2>Purchases & Supplier Payables</h2>
+<div class="card">
+<h3>Record Purchase</h3>
+<div class="formgrid">
+<div><label>Branch</label><select id="purchaseBranch"><option value="ibadan">Ibadan</option><option value="akwa">Akwa</option><option value="asaba">Asaba</option></select></div>
+<div><label>Supplier Name</label><input id="supplierName"></div>
+<div><label>Book</label><select id="purchaseBook"></select></div>
+<div><label>Quantity</label><input id="purchaseQty" type="number" min="1" value="1"></div>
+<div><label>Total Cost (₦)</label><input id="purchaseCost" type="number" min="0"></div>
+<div><label>Amount Paid (₦)</label><input id="purchasePaid" type="number" min="0" value="0"></div>
+<div><label>Due Date</label><input id="purchaseDue" type="date"></div>
+</div>
+<button class="btn green" onclick="submitPurchase()">Submit Purchase for Approval</button>
+</div>
+<div class="card"><h3>Purchase Records & Supplier Payables</h3><div class="tablewrap"><table><thead><tr><th>Supplier</th><th>Book</th><th>Branch</th><th>Cost</th><th>Paid</th><th>Outstanding</th><th>Status</th></tr></thead><tbody id="purchasesTable"></tbody></table></div></div>
 </section>
 
-<section class="page" id="receivables">
- <div class="pagehead"><div><h1>Receivables</h1><div class="sub">Money owed to PADVAP by customers</div></div></div>
- <div class="cards">
-  <div class="card"><small>Total Outstanding</small><h2 id="receivableTotal">₦0</h2></div>
-  <div class="card"><small>Unpaid Invoices</small><h2 id="receivableCount">0</h2></div>
- </div>
- <div class="panel"><h3>Customer Balances</h3>
-  <div class="tablewrap"><table><thead><tr><th>Customer</th><th>Invoice</th><th>Total</th><th>Paid</th><th>Balance</th></tr></thead><tbody id="receivablesTable"></tbody></table></div>
- </div>
+<section id="expenses" class="page">
+<h2>Expenses Management</h2>
+<div class="card">
+<h3>Record Expense</h3>
+<div class="formgrid">
+<div><label>Branch</label><select id="expenseBranch"><option value="ibadan">Ibadan</option><option value="akwa">Akwa</option><option value="asaba">Asaba</option></select></div>
+<div><label>Category</label><select id="expenseCategory"><option>Transport</option><option>Salary</option><option>Rent</option><option>Utilities</option><option>Printing</option><option>Office Supplies</option><option>Other</option></select></div>
+<div><label>Amount (₦)</label><input id="expenseAmount" type="number" min="1"></div>
+<div><label>Payment status</label><select id="expensePayment"><option>Paid</option><option>Unpaid</option></select></div>
+</div>
+<label>Description</label><textarea id="expenseDescription"></textarea>
+<button class="btn green" onclick="submitExpense()">Submit Expense for Approval</button>
+</div>
+<div class="card"><h3>Expense Records</h3><button class="btn gray" onclick="exportCSV('expenses')">Export Expenses CSV</button><div class="tablewrap"><table><thead><tr><th>Branch</th><th>Category</th><th>Description</th><th>Amount</th><th>Payment</th><th>Status</th></tr></thead><tbody id="expensesTable"></tbody></table></div></div>
 </section>
 
-<section class="page" id="expenses">
- <div class="pagehead"><div><h1>Expenses</h1><div class="sub">Accountant expense management</div></div></div>
- <div class="panel">
-  <h3>Record Expense</h3>
-  <div class="formgrid">
-   <div class="field"><label>Category</label><select id="expenseCategory"><option>Salaries / Wages</option><option>Transport / Logistics</option><option>Electricity / Utilities</option><option>Rent / Maintenance</option><option>Printing / Production</option><option>Stationery</option><option>Marketing / Advertising</option><option>Miscellaneous</option></select></div>
-   <div class="field"><label>Branch</label><select id="expenseBranch"><option>Head Office - Ibadan</option><option>Akwa Branch</option><option>Asaba Branch</option></select></div>
-   <div class="field"><label>Description</label><input id="expenseDescription"></div>
-   <div class="field"><label>Amount (₦)</label><input id="expenseAmount" type="number" min="1"></div>
-  </div>
-  <button class="btn" id="submitExpense">Submit Expense for Approval</button>
- </div>
- <div class="panel"><h3>Expense Records</h3>
-  <div class="tablewrap"><table><thead><tr><th>Category</th><th>Branch</th><th>Description</th><th>Amount</th><th>Status</th></tr></thead><tbody id="expensesTable"></tbody></table></div>
- </div>
+<section id="transfers" class="page">
+<h2>Stock Transfers</h2>
+<div class="notice">Only Head Office – Ibadan and Akwa Branch can transfer stock between each other. Asaba cannot send or receive inter-branch transfers.</div>
+<div class="card">
+<h3>Create Transfer</h3>
+<div class="formgrid">
+<div><label>From</label><select id="transferFrom"><option value="ibadan">Ibadan</option><option value="akwa">Akwa</option></select></div>
+<div><label>To</label><select id="transferTo"><option value="akwa">Akwa</option><option value="ibadan">Ibadan</option></select></div>
+<div><label>Book</label><select id="transferBook"></select></div>
+<div><label>Quantity</label><input id="transferQty" type="number" min="1" value="1"></div>
+</div>
+<button class="btn" onclick="addTransferItem()">Add to Transfer List</button>
+<div class="tablewrap"><table><thead><tr><th>Book</th><th>Quantity</th><th></th></tr></thead><tbody id="transferCart"></tbody></table></div>
+<button class="btn green" onclick="submitTransfer()">Submit Transfer for Approval</button>
+</div>
+<div class="card"><h3>Transfer History</h3><div class="tablewrap"><table><thead><tr><th>Transfer</th><th>From</th><th>To</th><th>Items</th><th>Status</th></tr></thead><tbody id="transfersTable"></tbody></table></div></div>
 </section>
 
-<section class="page" id="transfers">
- <div class="pagehead"><div><h1>Stock Transfers</h1><div class="sub">Bulk transfers between Ibadan and Akwa</div></div></div>
- <div class="notice">Asaba cannot send or receive inter-branch transfers.</div>
- <div class="panel">
-  <h3>Create Transfer</h3>
-  <div class="formgrid">
-   <div class="field"><label>From Branch</label><select id="transferFrom"><option>Head Office - Ibadan</option><option>Akwa Branch</option></select></div>
-   <div class="field"><label>To Branch</label><select id="transferTo"><option>Akwa Branch</option><option>Head Office - Ibadan</option></select></div>
-   <div class="field"><label>Select Book</label><select id="transferBook"></select></div>
-   <div class="field"><label>Quantity</label><input id="transferQty" type="number" min="1"></div>
-  </div>
-  <button class="btn" id="addTransferBook">+ Add Book to Transfer</button>
-  <div class="tablewrap" style="margin-top:15px"><table><thead><tr><th>Book</th><th>Quantity</th><th>Action</th></tr></thead><tbody id="transferCart"></tbody></table></div>
-  <button class="btn dark" id="submitTransfer">Submit Transfer for Approval</button>
- </div>
- <div class="panel"><h3>Transfer History</h3>
-  <div class="tablewrap"><table><thead><tr><th>Reference</th><th>From</th><th>To</th><th>Books</th><th>Status</th></tr></thead><tbody id="transfersTable"></tbody></table></div>
- </div>
+<section id="approvals" class="page">
+<h2>Pending Approvals</h2>
+<div class="notice">Approval actions in this prototype are demonstration controls. A proper deployment must enforce approval permissions on the server.</div>
+<div class="card"><div class="tablewrap"><table><thead><tr><th>Reference</th><th>Type</th><th>Branch</th><th>Details</th><th>Requested By</th><th>Status</th><th>Action</th></tr></thead><tbody id="approvalsTable"></tbody></table></div></div>
 </section>
 
-<section class="page" id="approvals">
- <div class="pagehead"><div><h1>Pending Approvals</h1><div class="sub">Review and approve business transactions</div></div></div>
- <div class="notice">Approval should be performed by an authorised person other than the requester. This prototype demonstrates the workflow; secure enforcement requires a server backend.</div>
- <div class="panel"><div class="tablewrap"><table><thead><tr><th>Type</th><th>Details</th><th>Branch</th><th>Requested</th><th>Status</th><th>Action</th></tr></thead><tbody id="approvalsTable"></tbody></table></div></div>
+<section id="staff" class="page">
+<h2>Staff Management</h2>
+<div class="notice">Staff records here are for demonstration. This prototype does not provide secure password-based staff login.</div>
+<div class="card">
+<h3>Add Staff</h3>
+<div class="formgrid">
+<div><label>Full Name</label><input id="staffName"></div>
+<div><label>Username</label><input id="staffUsername"></div>
+<div><label>Role</label><select id="staffRole"><option>Main Admin</option><option>Accountant</option><option>Branch Manager</option><option>Sales Representative</option><option>Cashier</option><option>Storekeeper</option><option>Secretary</option><option>Auditor</option></select></div>
+<div><label>Branch</label><select id="staffBranch"><option value="ibadan">Ibadan</option><option value="akwa">Akwa</option><option value="asaba">Asaba</option></select></div>
+<div><label>Fixed commission per book (₦)</label><input id="staffCommission" type="number" min="0" value="0"></div>
+</div>
+<button class="btn green" onclick="addStaff()">Add Staff</button>
+</div>
+<div class="card"><h3>Staff Directory</h3><div class="tablewrap"><table><thead><tr><th>Staff ID</th><th>Name</th><th>Username</th><th>Role</th><th>Branch</th><th>Commission / Book</th></tr></thead><tbody id="staffTable"></tbody></table></div></div>
 </section>
 
-<section class="page" id="staff">
- <div class="pagehead"><div><h1>Staff Management</h1><div class="sub">Staff records and roles</div></div></div>
- <div class="panel">
-  <h3>Add Staff</h3>
-  <div class="formgrid">
-   <div class="field"><label>Full Name</label><input id="staffName"></div>
-   <div class="field"><label>Username</label><input id="staffUsername"></div>
-   <div class="field"><label>Role</label><select id="staffRole"><option>Accountant</option><option>Branch Manager</option><option>Sales Representative</option><option>Cashier</option><option>Storekeeper</option><option>Secretary</option><option>Auditor</option></select></div>
-   <div class="field"><label>Branch</label><select id="staffBranch"><option>Head Office - Ibadan</option><option>Akwa Branch</option><option>Asaba Branch</option></select></div>
-  </div>
-  <button class="btn" id="addStaff">Add Staff Record</button>
- </div>
- <div class="panel"><h3>Staff Directory</h3>
-  <div class="tablewrap"><table><thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Branch</th></tr></thead><tbody id="staffTable"></tbody></table></div>
- </div>
+<section id="setup" class="page">
+<h2>System Setup</h2>
+<div class="notice">Setup controls are available in this demonstration. Restrict these controls to authorized administrators in the production system.</div>
+<div class="card">
+<h3>Register School / Customer</h3>
+<div class="formgrid">
+<div><label>School Name</label><input id="schoolName"></div>
+<div><label>Email</label><input id="schoolEmail" type="email"></div>
+<div><label>Phone</label><input id="schoolPhone"></div>
+<div><label>Address</label><input id="schoolAddress"></div>
+</div>
+<button class="btn green" onclick="addSchool()">Register School</button>
+<div class="tablewrap"><table><thead><tr><th>School Code</th><th>School Name</th><th>Phone</th><th>Address</th></tr></thead><tbody id="schoolsTable"></tbody></table></div>
+</div>
+<div class="card">
+<h3>Book Catalogue & Branch Pricing</h3>
+<div class="formgrid">
+<div><label>Book Title</label><input id="bookName"></div>
+<div><label>Ibadan Price (₦)</label><input id="bookIbadan" type="number" min="0"></div>
+<div><label>Akwa Price (₦)</label><input id="bookAkwa" type="number" min="0"></div>
+<div><label>Asaba Price (₦)</label><input id="bookAsaba" type="number" min="0"></div>
+<div><label>Opening Ibadan Stock</label><input id="stockIbadan" type="number" min="0" value="0"></div>
+<div><label>Opening Akwa Stock</label><input id="stockAkwa" type="number" min="0" value="0"></div>
+<div><label>Opening Asaba Stock</label><input id="stockAsaba" type="number" min="0" value="0"></div>
+</div>
+<button class="btn green" onclick="addBook()">Add Book to Catalogue</button>
+<button class="btn gray" onclick="exportCSV('inventory')">Export Inventory CSV</button>
+<div class="tablewrap"><table><thead><tr><th>Book</th><th>Ibadan Price</th><th>Akwa Price</th><th>Asaba Price</th></tr></thead><tbody id="catalogueTable"></tbody></table></div>
+</div>
+<div class="card">
+<h3>Import Book Catalogue CSV</h3>
+<p class="muted">Columns: title, ibadanPrice, akwaPrice, asabaPrice, ibadanStock, akwaStock, asabaStock</p>
+<input id="csvFile" type="file" accept=".csv,text/csv">
+<button class="btn" onclick="importBooks()">Import CSV</button>
+</div>
+<div class="card">
+<h3>Business Settings</h3>
+<label>Invoice Prefix</label><input id="invoicePrefix" value="PAD-INV-">
+<label>Business Name</label><input id="businessName" value="PADVAP PUBLICATION">
+<button class="btn" onclick="saveSettings()">Save Settings</button>
+</div>
 </section>
 
-<section class="page" id="setup">
- <div class="pagehead"><div><h1>System Setup</h1><div class="sub">Admin configuration</div></div></div>
- <div class="notice">Setup is intended for the Main Admin. Secure access enforcement requires backend authentication.</div>
- <div class="panel">
-  <h3>Register Customer / School</h3>
-  <div class="formgrid">
-   <div class="field"><label>School Name</label><input id="schoolName"></div>
-   <div class="field"><label>Email</label><input id="schoolEmail" type="email"></div>
-   <div class="field"><label>Phone Number</label><input id="schoolPhone"></div>
-   <div class="field"><label>School Address</label><input id="schoolAddress"></div>
-  </div>
-  <button class="btn" id="addSchool">Register School</button>
-  <div class="tablewrap" style="margin-top:15px"><table><thead><tr><th>School Code</th><th>School Name</th><th>Phone</th><th>Address</th></tr></thead><tbody id="schoolsTable"></tbody></table></div>
- </div>
- <div class="panel">
-  <h3>Book Catalogue & Branch Prices</h3>
-  <div class="formgrid">
-   <div class="field"><label>Book Title</label><input id="newBookTitle" placeholder="e.g. Primary English"></div>
-   <div class="field"><label>Book Category</label><select id="newBookCategory"><option>Primary English</option><option>Primary Mathematics</option><option>Quantitative Reasoning</option><option>Verbal Reasoning</option><option>Colouring</option><option>Handwriting</option><option>Other</option></select></div>
-   <div class="field"><label>Ibadan Price (₦)</label><input id="priceIbadan" type="number" min="0"></div>
-   <div class="field"><label>Akwa Price (₦)</label><input id="priceAkwa" type="number" min="0"></div>
-   <div class="field"><label>Asaba Price (₦)</label><input id="priceAsaba" type="number" min="0"></div>
-   <div class="field"><label>Opening Stock - Ibadan</label><input id="stockIbadan" type="number" min="0" value="0"></div>
-   <div class="field"><label>Opening Stock - Akwa</label><input id="stockAkwa" type="number" min="0" value="0"></div>
-   <div class="field"><label>Opening Stock - Asaba</label><input id="stockAsaba" type="number" min="0" value="0"></div>
-  </div>
-  <button class="btn" id="addBook">Add Book to Catalogue</button>
-  <div class="actions">
-   <button class="btn light" id="downloadBookTemplate">Download Book CSV Template</button>
-   <label class="btn light" for="bookCSV">Upload Book CSV</label>
-   <input id="bookCSV" type="file" accept=".csv,text/csv" class="hidden">
-  </div>
-  <p class="muted">Price changes will be reviewed and submitted for confirmation before updating.</p>
-  <div class="tablewrap" style="margin-top:15px"><table><thead><tr><th>Title</th><th>Category</th><th>Ibadan</th><th>Akwa</th><th>Asaba</th></tr></thead><tbody id="catalogueTable"></tbody></table></div>
- </div>
- <div class="panel">
-  <h3>Price Update Request</h3>
-  <div class="formgrid">
-   <div class="field"><label>Book</label><select id="priceBook"></select></div>
-   <div class="field"><label>Branch</label><select id="priceBranch"><option>Head Office - Ibadan</option><option>Akwa Branch</option><option>Asaba Branch</option></select></div>
-   <div class="field"><label>New Price (₦)</label><input id="newPrice" type="number" min="0"></div>
-  </div>
-  <button class="btn" id="requestPrice">Review Price Change</button>
- </div>
+<section id="printArea" class="page">
+<h2>Invoice</h2><div id="invoiceContent"></div>
+<button class="btn no-print" onclick="window.print()">Print Invoice</button>
 </section>
 
 </main>
 </div>
-
 <script>
-// PADVAP VERSION 4 - PART 2
-// Core data, customer setup, catalogue, sales and invoices
-
-const PADVAP = {
- schools: [],
- books: [],
- sales: [],
- purchases: [],
- expenses: [],
- returns: [],
- transfers: [],
- staff: [],
- approvals: [],
- priceHistory: [],
- receivables: []
-};
-
-let saleCart = [];
-let transferCart = [];
-let invoiceCounter = 1;
-
-const $ = id => document.getElementById(id);
-
-function money(n) {
- return '₦' + Number(n || 0).toLocaleString('en-NG');
+const BRANCHES={ibadan:"Head Office – Ibadan",akwa:"Akwa Branch",asaba:"Asaba Branch"};
+const money=n=>"₦"+Number(n||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fresh=()=>({books:[],schools:[],sales:[],returns:[],purchases:[],expenses:[],transfers:[],staff:[],approvals:[],activity:[],priceHistory:[],settings:{prefix:"PAD-INV-",business:"PADVAP PUBLICATION"},seq:{invoice:1,school:1,staff:1,return:1,transfer:1,credit:1}});
+let db;
+try{db=JSON.parse(localStorage.getItem("padvap_publication_v1"))||fresh()}catch(e){db=fresh()}
+let saleCart=[],transferCart=[];
+function save(){try{localStorage.setItem("padvap_publication_v1",JSON.stringify(db))}catch(e){alert("Could not save. Browser storage may be full or unavailable.")}}
+function log(s){db.activity.unshift(new Date().toLocaleString()+" — "+s);db.activity=db.activity.slice(0,30)}
+function showPage(id,btn){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));if(btn)btn.classList.add("active");renderAll()}
+function selectOptions(id,items,placeholder="Select book"){let el=$(id);if(!el)return;let old=el.value;el.innerHTML='<option value="">'+placeholder+'</option>'+items.map(x=>`<option value="${esc(x.id)}">${esc(x.name||x.title)}</option>`).join("");if(items.some(x=>x.id===old))el.value=old}
+function book(id){return db.books.find(x=>x.id===id)}
+function branchPrice(b,branch){return Number(b?.prices?.[branch]||0)}
+function stock(b,branch){return Number(b?.stock?.[branch]||0)}
+function pending(type,branch,details,data){let id="PAD-APR-"+String(db.approvals.length+1).padStart(5,"0");db.approvals.unshift({id,type,branch,details,data,status:"Pending",requester:"Demo Administrator",created:new Date().toISOString()});log(type+" submitted for approval");save();renderAll()}
+function addSchool(){let name=$("schoolName").value.trim();if(!name)return alert("Enter school name");let s={id:"SCH-"+String(db.seq.school++).padStart(4,"0"),name,email:$("schoolEmail").value,phone:$("schoolPhone").value,address:$("schoolAddress").value};db.schools.push(s);log("Registered school "+name);["schoolName","schoolEmail","schoolPhone","schoolAddress"].forEach(id=>$(id).value="");save();renderAll()}
+function addBook(){let name=$("bookName").value.trim();if(!name)return alert("Enter book title");if(db.books.some(b=>b.name.toLowerCase()===name.toLowerCase()))return alert("This book already exists");let b={id:"BK-"+Date.now(),name,prices:{ibadan:+$("bookIbadan").value||0,akwa:+$("bookAkwa").value||0,asaba:+$("bookAsaba").value||0},stock:{ibadan:+$("stockIbadan").value||0,akwa:+$("stockAkwa").value||0,asaba:+$("stockAsaba").value||0}};db.books.push(b);log("Added book "+name);["bookName","bookIbadan","bookAkwa","bookAsaba","stockIbadan","stockAkwa","stockAsaba"].forEach(id=>$(id).value="");save();renderAll()}
+function importBooks(){let f=$("csvFile").files[0];if(!f)return alert("Choose a CSV file");let reader=new FileReader();reader.onload=()=>{let rows=reader.result.split(/\r?\n/).filter(Boolean);let count=0;rows.slice(1).forEach(line=>{let c=line.split(",").map(x=>x.trim().replace(/^"|"$/g,""));if(!c[0])return;db.books.push({id:"BK-"+Date.now()+"-"+count,name:c[0],prices:{ibadan:+c[1]||0,akwa:+c[2]||0,asaba:+c[3]||0},stock:{ibadan:+c[4]||0,akwa:+c[5]||0,asaba:+c[6]||0}});count++});save();renderAll();alert(count+" books imported")};reader.readAsText(f)}
+function addStaff(){let name=$("staffName").value.trim(),username=$("staffUsername").value.trim();if(!name||!username)return alert("Enter name and username");if(db.staff.some(s=>s.username.toLowerCase()===username.toLowerCase()))return alert("Username already exists");db.staff.push({id:"PAD-STF-"+String(db.seq.staff++).padStart(4,"0"),name,username,role:$("staffRole").value,branch:$("staffBranch").value,commission:+$("staffCommission").value||0});log("Added staff "+name);["staffName","staffUsername"].forEach(id=>$(id).value="");save();renderAll()}
+function updateSalePrice(){let b=book($("saleBook").value);$("salePrice").value=b?branchPrice(b,$("saleBranch").value):""}
+$("saleBook").addEventListener("change",updateSalePrice);$("saleBranch").addEventListener("change",updateSalePrice);
+function addSaleItem(){let b=book($("saleBook").value),q=+$("saleQty").value,branch=$("saleBranch").value;if(!b||q<1)return alert("Select a book and valid quantity");if(stock(b,branch)<q)return alert("Insufficient stock. Available: "+stock(b,branch));let found=saleCart.find(x=>x.bookId===b.id);if(found)found.qty+=q;else saleCart.push({bookId:b.id,name:b.name,qty:q,price:branchPrice(b,branch)});renderCart()}
+function saleTotals(){let sub=saleCart.reduce((a,x)=>a+x.qty*x.price,0),v=Math.max(0,+$("discountValue").value||0),d=$("discountType").value==="percent"?sub*Math.min(v,100)/100:Math.min(v,sub);return{sub,d,total:Math.max(0,sub-d)}}
+function renderCart(){let t=saleTotals();$("saleCart").innerHTML=saleCart.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${money(x.qty*x.price)}</td><td><button class="btn red" onclick="saleCart.splice(${i},1);renderCart()">Remove</button></td></tr>`).join("");$("saleSubtotal").textContent=money(t.sub);$("saleDiscount").textContent=money(t.d);$("saleTotal").textContent=money(t.total)}
+$("discountType").addEventListener("change",renderCart);$("discountValue").addEventListener("input",renderCart);
+function clearSale(){saleCart=[];$("saleCustomerSearch").value="";$("salePaid").value=0;renderCart()}
+function submitSale(){if(!saleCart.length)return alert("Add at least one book");let query=$("saleCustomerSearch").value.trim().toLowerCase(),school=db.schools.find(s=>s.id.toLowerCase()===query||s.name.toLowerCase()===query);if(!school)return alert("Select a registered school by name or school code");let branch=$("saleBranch").value;for(let x of saleCart)if(stock(book(x.bookId),branch)<x.qty)return alert("Insufficient stock for "+x.name);let t=saleTotals(),paid=+$("salePaid").value||0;if(paid>t.total)return alert("Amount paid cannot exceed sale total");let sale={id:db.settings.prefix+String(db.seq.invoice++).padStart(5,"0"),schoolId:school.id,school:school.name,branch,items:JSON.parse(JSON.stringify(saleCart)),subtotal:t.sub,discount:t.d,total:t.total,paid,balance:t.total-paid,method:$("saleMethod").value,status:"Pending",created:new Date().toISOString()};pending("Sale",branch,"Invoice "+sale.id+" — "+school.name,{sale});clearSale()}
+function submitReturn(){let b=book($("returnBook").value),q=+$("returnQty").value;if(!b||q<1)return alert("Select a book and valid quantity");let r={id:"PAD-RET-"+String(db.seq.return++).padStart(4,"0"),branch:$("returnBranch").value,rep:$("returnRep").value,bookId:b.id,book:b.name,qty:q,condition:$("returnCondition").value,invoice:$("returnInvoice").value,reason:$("returnReason").value,status:"Pending"};db.returns.unshift(r);pending("Return",r.branch,r.book+" × "+q,{returnId:r.id});save();renderAll();$("returnReason").value=""}
+function requestAdjustment(){let b=book($("adjustBook").value),q=+$("adjustQty").value;if(!b||!q)return alert("Select a book and enter a non-zero adjustment");let branch=$("adjustBranch").value;if(stock(b,branch)+q<0)return alert("Adjustment would make stock negative");pending("Stock Adjustment",branch,b.name+" adjustment: "+q+" — "+$("adjustReason").value,{bookId:b.id,qty:q})}
+function requestPriceChange(){let b=book($("priceBook").value),branch=$("priceBranch").value,p=+$("newPrice").value;if(!b||p<0||$("newPrice").value==="")return alert("Select a book and enter a valid price");pending("Price Change",branch,b.name+" new price "+money(p),{bookId:b.id,price:p})}
+function submitPurchase(){let b=book($("purchaseBook").value),q=+$("purchaseQty").value,c=+$("purchaseCost").value,paid=+$("purchasePaid").value;if(!$("supplierName").value.trim()||!b||q<1||c<=0||paid>c)return alert("Complete the purchase details correctly");let p={id:"PUR-"+Date.now(),supplier:$("supplierName").value,bookId:b.id,book:b.name,branch:$("purchaseBranch").value,qty:q,cost:c,paid,due:$("purchaseDue").value,status:"Pending"};db.purchases.unshift(p);pending("Purchase",p.branch,p.supplier+" — "+b.name+" × "+q,{purchaseId:p.id});save();renderAll()}
+function submitExpense(){let a=+$("expenseAmount").value;if(a<=0)return alert("Enter a valid amount");let e={id:"EXP-"+Date.now(),branch:$("expenseBranch").value,category:$("expenseCategory").value,amount:a,payment:$("expensePayment").value,description:$("expenseDescription").value,status:"Pending"};db.expenses.unshift(e);pending("Expense",e.branch,e.category+" — "+money(a),{expenseId:e.id});save();renderAll()}
+function addTransferItem(){let b=book($("transferBook").value),q=+$("transferQty").value;if(!b||q<1)return alert("Select a book and quantity");let from=$("transferFrom").value;if(stock(b,from)<q)return alert("Insufficient stock at sending branch");let x=transferCart.find(i=>i.bookId===b.id);if(x)x.qty+=q;else transferCart.push({bookId:b.id,name:b.name,qty:q});renderTransferCart()}
+function renderTransferCart(){$("transferCart").innerHTML=transferCart.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td><button class="btn red" onclick="transferCart.splice(${i},1);renderTransferCart()">Remove</button></td></tr>`).join("")}
+function submitTransfer(){let from=$("transferFrom").value,to=$("transferTo").value;if(from===to||!transferCart.length)return alert("Choose two different branches and add books");for(let x of transferCart)if(stock(book(x.bookId),from)<x.qty)return alert("Insufficient stock for "+x.name);let tr={id:"PAD-TR-"+String(db.seq.transfer++).padStart(4,"0"),from,to,items:JSON.parse(JSON.stringify(transferCart)),status:"Pending"};db.transfers.unshift(tr);pending("Transfer",from,BRANCHES[from]+" to "+BRANCHES[to],{transferId:tr.id});transferCart=[];renderTransferCart();save();renderAll()}
+function approve(id,yes){let a=db.approvals.find(x=>x.id===id);if(!a||a.status!=="Pending")return;if(a.requester==="Demo Administrator"&&yes){if(!confirm("Demo notice: requester and approver are both the demo administrator. In production, self-approval must be blocked. Continue with this prototype action?"))return}
+if(!yes){a.status="Rejected"}else{let d=a.data||{};
+if(a.type==="Sale"){let s=d.sale;for(let x of s.items){let b=book(x.bookId);if(!b||stock(b,s.branch)<x.qty)return alert("Stock changed. Cannot approve sale.");}s.items.forEach(x=>book(x.bookId).stock[s.branch]-=x.qty);s.status="Approved";db.sales.unshift(s)}
+if(a.type==="Return"){let r=db.returns.find(x=>x.id===d.returnId);if(r){r.status="Approved";if(r.condition==="saleable")book(r.bookId).stock[r.branch]+=r.qty}}
+if(a.type==="Stock Adjustment"){let b=book(d.bookId);if(!b||stock(b,a.branch)+d.qty<0)return alert("Cannot approve negative stock");b.stock[a.branch]+=d.qty}
+if(a.type==="Price Change"){let b=book(d.bookId);if(b){let old=b.prices[a.branch];b.prices[a.branch]=d.price;db.priceHistory.unshift({book:b.name,branch:a.branch,old,new:d.price,date:new Date().toLocaleString()})}}
+if(a.type==="Purchase"){let p=db.purchases.find(x=>x.id===d.purchaseId);if(p){book(p.bookId).stock[p.branch]+=p.qty;p.status="Approved"}}
+if(a.type==="Expense"){let e=db.expenses.find(x=>x.id===d.expenseId);if(e)e.status="Approved"}
+if(a.type==="Transfer"){let tr=db.transfers.find(x=>x.id===d.transferId);if(tr){for(let x of tr.items)if(stock(book(x.bookId),tr.from)<x.qty)return alert("Insufficient stock to complete transfer");tr.items.forEach(x=>{book(x.bookId).stock[tr.from]-=x.qty;book(x.bookId).stock[tr.to]+=x.qty});tr.status="Approved"}}
+a.status="Approved";a.approver="Demo Administrator";a.approvedAt=new Date().toISOString()}
+log((yes?"Approved ":"Rejected ")+a.type+" "+a.id);save();renderAll()}
+function invoice(id){let s=db.sales.find(x=>x.id===id);if(!s)return;showPage("printArea");$("invoiceContent").innerHTML=`<h2>${esc(db.settings.business)}</h2><p>Invoice: <strong>${esc(s.id)}</strong><br>Date: ${new Date(s.created).toLocaleString()}<br>School: ${esc(s.school)}<br>School Code: ${esc(s.schoolId)}<br>Branch: ${esc(BRANCHES[s.branch])}</p><hr><table><thead><tr><th>Book</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead><tbody>${s.items.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${money(x.qty*x.price)}</td></tr>`).join("")}</tbody></table><h3>Subtotal: ${money(s.subtotal)}</h3><h3>Discount: ${money(s.discount)}</h3><h2>Total: ${money(s.total)}</h2><p>Paid: ${money(s.paid)}<br>Balance: ${money(s.balance)}<br>Payment method: ${esc(s.method)}<br>Status: ${esc(s.status)}</p><p>Thank you for your business.</p>`}
+function exportCSV(type){let rows=[],filename=type+".csv";if(type==="expenses"){rows=[["Branch","Category","Description","Amount","Payment","Status"],...db.expenses.map(x=>[BRANCHES[x.branch],x.category,x.description,x.amount,x.payment,x.status])]}else{rows=[["Book","Branch","Quantity","Price"],...db.books.flatMap(b=>Object.keys(BRANCHES).map(k=>[b.name,BRANCHES[k],b.stock[k],b.prices[k]]))]}let csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv"})),a=document.createElement("a");a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url)}
+function renderAll(){
+let reps=db.staff.filter(s=>s.role==="Sales Representative");["saleRep","returnRep"].forEach(id=>{let el=$(id),v=el.value;el.innerHTML='<option value="">Select representative</option>'+reps.map(s=>`<option>${esc(s.name)}</option>`).join("");el.value=v});
+["saleBook","returnBook","adjustBook","priceBook","purchaseBook","transferBook"].forEach(id=>selectOptions(id,db.books));
+$("schoolOptions").innerHTML=db.schools.map(s=>`<option value="${esc(s.name)}">${esc(s.id)}</option><option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+$("salesTable").innerHTML=db.sales.map(s=>`<tr><td>${esc(s.id)}</td><td>${esc(s.school)}</td><td>${esc(BRANCHES[s.branch])}</td><td>${money(s.total)}</td><td>${money(s.paid)}</td><td>${money(s.balance)}</td><td><span class="tag green">${s.status}</span></td><td><button class="btn" onclick="invoice('${s.id}')">Invoice</button></td></tr>`).join("");
+$("returnsTable").innerHTML=db.returns.map(r=>`<tr><td>${r.id}</td><td>${BRANCHES[r.branch]}</td><td>${esc(r.book)}</td><td>${r.qty}</td><td>${r.condition}</td><td>${r.status}</td></tr>`).join("");
+$("inventoryTable").innerHTML=db.books.flatMap(b=>Object.keys(BRANCHES).map(k=>`<tr><td>${esc(b.name)}</td><td>${BRANCHES[k]}</td><td>${stock(b,k)}</td><td>${money(branchPrice(b,k))}</td><td>${stock(b,k)<=5?'<span class="tag red">Low stock</span>':''}</td></tr>`)).join("");
+$("catalogueTable").innerHTML=db.books.map(b=>`<tr><td>${esc(b.name)}</td><td>${money(b.prices.ibadan)}</td><td>${money(b.prices.akwa)}</td><td>${money(b.prices.asaba)}</td></tr>`).join("");
+$("schoolsTable").innerHTML=db.schools.map(s=>`<tr><td>${s.id}</td><td>${esc(s.name)}</td><td>${esc(s.phone)}</td><td>${esc(s.address)}</td></tr>`).join("");
+$("staffTable").innerHTML=db.staff.map(s=>`<tr><td>${s.id}</td><td>${esc(s.name)}</td><td>${esc(s.username)}</td><td>${esc(s.role)}</td><td>${BRANCHES[s.branch]}</td><td>${money(s.commission)}</td></tr>`).join("");
+$("purchasesTable").innerHTML=db.purchases.map(p=>`<tr><td>${esc(p.supplier)}</td><td>${esc(p.book)}</td><td>${BRANCHES[p.branch]}</td><td>${money(p.cost)}</td><td>${money(p.paid)}</td><td>${money(p.cost-p.paid)}</td><td>${p.status}</td></tr>`).join("");
+$("expensesTable").innerHTML=db.expenses.map(e=>`<tr><td>${BRANCHES[e.branch]}</td><td>${e.category}</td><td>${esc(e.description)}</td><td>${money(e.amount)}</td><td>${e.payment}</td><td>${e.status}</td></tr>`).join("");
+$("transfersTable").innerHTML=db.transfers.map(t=>`<tr><td>${t.id}</td><td>${BRANCHES[t.from]}</td><td>${BRANCHES[t.to]}</td><td>${t.items.map(x=>esc(x.name)+" × "+x.qty).join(", ")}</td><td>${t.status}</td></tr>`).join("");
+$("approvalsTable").innerHTML=db.approvals.map(a=>`<tr><td>${a.id}</td><td>${a.type}</td><td>${BRANCHES[a.branch]||a.branch}</td><td>${esc(a.details)}</td><td>${esc(a.requester)}</td><td>${a.status}</td><td>${a.status==="Pending"?`<button class="btn green" onclick="approve('${a.id}',true)">Approve</button><button class="btn red" onclick="approve('${a.id}',false)">Reject</button>`:"—"}</td></tr>`).join("");
+let filter=$("dashBranch").value,within=x=>filter==="all"||x.branch===filter;
+let sales=db.sales.filter(s=>s.status==="Approved"&&within(s)).reduce((n,s)=>n+s.total,0);
+let expenses=db.expenses.filter(e=>e.status==="Approved"&&within(e)).reduce((n,e)=>n+e.amount,0);
+let receivables=db.sales.filter(s=>s.status==="Approved"&&within(s)).reduce((n,s)=>n+s.balance,0);
+let payables=db.purchases.filter(p=>p.status==="Approved"&&within(p)).reduce((n,p)=>n+p.cost-p.paid,0);
+$("dashSales").textContent=money(sales);$("dashExpenses").textContent=money(expenses);$("dashReceivables").textContent=money(receivables);$("dashPayables").textContent=money(payables);$("dashPending").textContent=db.approvals.filter(a=>a.status==="Pending").length;$("dashSchools").textContent=db.schools.length;
+$("branchOverview").innerHTML=Object.keys(BRANCHES).map(k=>`<tr><td>${BRANCHES[k]}</td><td>${money(db.sales.filter(s=>s.branch===k&&s.status==="Approved").reduce((n,s)=>n+s.total,0))}</td><td>${money(db.expenses.filter(e=>e.branch===k&&e.status==="Approved").reduce((n,e)=>n+e.amount,0))}</td><td>${db.books.reduce((n,b)=>n+stock(b,k),0)}</td></tr>`).join("");
+$("activityLog").innerHTML=db.activity.slice(0,12).map(x=>"<p>"+esc(x)+"</p>").join("")||"No activity yet.";
+$("invoicePrefix").value=db.settings.prefix;$("businessName").value=db.settings.business;
 }
-
-function safe(value) {
- return String(value ?? '').replace(/[&<>"']/g, c => ({
- '&':'&amp;','<':'&lt;','>':'&gt;',
- '"':'&quot;',"'":'&#39;'
- })[c]);
-}
-
-function addRow(id, values) {
- const body = $(id);
- if (!body) return;
- const tr = document.createElement('tr');
- values.forEach(value => {
-  const td = document.createElement('td');
-  td.innerHTML = value;
-  tr.appendChild(td);
- });
- body.appendChild(tr);
-}
-
-function branchKey(branch) {
- if (branch.includes('Ibadan')) return 'ibadan';
- if (branch.includes('Akwa')) return 'akwa';
- return 'asaba';
-}
-
-function requestApproval(type, details, branch, callback) {
- const item = {
-  id:'APR-' + String(PADVAP.approvals.length + 1).padStart(4,'0'),
-  type,details,branch,
-  date:new Date().toLocaleString(),
-  status:'Pending',
-  callback
- };
- PADVAP.approvals.push(item);
- renderApprovals();
- updateDashboard();
- return item;
-}
-
-// CUSTOMER / SCHOOL MANAGEMENT
-
-$('addSchool').addEventListener('click', () => {
- const name = $('schoolName').value.trim();
- const email = $('schoolEmail').value.trim();
- const phone = $('schoolPhone').value.trim();
- const address = $('schoolAddress').value.trim();
-
- if (!name || !phone || !address) {
-  alert('Enter school name, phone number and address.');
-  return;
- }
-
- const school = {
-  code:'PAD-SCH-' + String(PADVAP.schools.length + 1).padStart(4,'0'),
-  name,email,phone,address
- };
-
- PADVAP.schools.push(school);
- addRow('schoolsTable',[
-  safe(school.code),safe(name),safe(phone),safe(address)
- ]);
-
- const option = document.createElement('option');
- option.value = school.code;
- option.label = name + ' - ' + school.code;
- $('schoolOptions').appendChild(option);
-
- $('schoolName').value = '';
- $('schoolEmail').value = '';
- $('schoolPhone').value = '';
- $('schoolAddress').value = '';
-
- alert('School registered. School code: ' + school.code);
-});
-
-$('schoolSearch').addEventListener('change', () => {
- const value = $('schoolSearch').value.trim().toLowerCase();
- const school = PADVAP.schools.find(s =>
-  s.code.toLowerCase() === value ||
-  s.name.toLowerCase() === value
- );
-
- if (!school) {
-  $('saleCustomer').value = '';
-  $('saleSchoolCode').value = '';
-  alert('School not found. Register the school in Setup first.');
-  return;
- }
-
- $('saleCustomer').value = school.name;
- $('saleSchoolCode').value = school.code;
-});
-
-// BOOK CATALOGUE AND PRICING
-
-function getBook(id) {
- return PADVAP.books.find(b => b.id === id);
-}
-
-function getBookPrice(book, branch) {
- const key = branchKey(branch);
- return Number(book.prices[key] || 0);
-}
-
-function refreshBookSelects() {
- const selectors = [
-  'saleBookSelect','adjustBook','returnBook',
-  'purchaseBook','transferBook','priceBook'
- ];
-
- selectors.forEach(id => {
-  const select = $(id);
-  if (!select) return;
-  const previous = select.value;
-  select.innerHTML = '<option value="">Choose a book</option>';
-
-  PADVAP.books.forEach(book => {
-   const option = document.createElement('option');
-   option.value = book.id;
-   option.textContent = book.title;
-   select.appendChild(option);
-  });
-
-  if (previous && getBook(previous)) select.value = previous;
- });
-}
-
-function renderCatalogue() {
- $('catalogueTable').innerHTML = '';
- $('inventoryTable').innerHTML = '';
-
- PADVAP.books.forEach(book => {
-  addRow('catalogueTable',[
-   safe(book.title),
-   safe(book.category),
-   money(book.prices.ibadan),
-   money(book.prices.akwa),
-   money(book.prices.asaba)
-  ]);
-
-  addRow('inventoryTable',[
-   safe(book.title),
-   book.stock.ibadan,
-   book.stock.akwa,
-   book.stock.asaba,
-   '<span class="status">Catalogue price</span>'
-  ]);
- });
-
- refreshBookSelects();
- updateDashboard();
-}
-
-$('addBook').addEventListener('click', () => {
- const title = $('newBookTitle').value.trim();
-
- if (!title) {
-  alert('Enter the book title.');
-  return;
- }
-
- if (PADVAP.books.some(b => b.title.toLowerCase() === title.toLowerCase())) {
-  alert('This book title already exists.');
-  return;
- }
-
- const book = {
-  id:'BOOK-' + String(PADVAP.books.length + 1).padStart(4,'0'),
-  title,
-  category:$('newBookCategory').value,
-  prices:{
-   ibadan:Number($('priceIbadan').value),
-   akwa:Number($('priceAkwa').value),
-   asaba:Number($('priceAsaba').value)
-  },
-  stock:{
-   ibadan:Number($('stockIbadan').value || 0),
-   akwa:Number($('stockAkwa').value || 0),
-   asaba:Number($('stockAsaba').value || 0)
-  }
- };
-
- if (Object.values(book.prices).some(p => p <= 0)) {
-  alert('Enter a valid price for all three branches.');
-  return;
- }
-
- PADVAP.books.push(book);
- renderCatalogue();
-
- [
-  'newBookTitle','priceIbadan','priceAkwa',
-  'priceAsaba','stockIbadan','stockAkwa','stockAsaba'
- ].forEach(id => $(id).value = '');
-
- alert('Book added successfully.');
-});
-
-// CSV BOOK UPLOAD
-
-$('downloadBookTemplate').addEventListener('click', () => {
- const csv =
- 'title,category,ibadanPrice,akwaPrice,asabaPrice,ibadanStock,akwaStock,asabaStock\n' +
- 'Primary English,Primary English,2500,2600,2550,100,50,30\n' +
- 'Primary Maths,Primary Mathematics,2800,2900,2850,100,50,30';
-
- downloadFile('padvap-books-template.csv',csv);
-});
-
-$('bookCSV').addEventListener('change', async event => {
- const file = event.target.files[0];
- if (!file) return;
-
- const text = await file.text();
- const lines = text.split(/\r?\n/).filter(Boolean);
-
- if (lines.length < 2) {
-  alert('The CSV file contains no book records.');
-  return;
- }
-
- const parseCSVLine = line =>
-  line.match(/("(?:[^"]|"")*"|[^,]*)(,|$)/g)
-   .map(v => v.replace(/,$/,'').replace(/^"|"$/g,'').replace(/""/g,'"'));
-
- const records = lines.slice(1).map(parseCSVLine);
- let added = 0;
-
- records.forEach(row => {
-  if (!row[0] || PADVAP.books.some(b =>
-   b.title.toLowerCase() === row[0].toLowerCase()
-  )) return;
-
-  const prices = {
-   ibadan:Number(row[2]),
-   akwa:Number(row[3]),
-   asaba:Number(row[4])
-  };
-
-  if (Object.values(prices).some(p => !Number.isFinite(p) || p <= 0)) return;
-
-  PADVAP.books.push({
-   id:'BOOK-' + String(PADVAP.books.length + 1).padStart(4,'0'),
-   title:row[0],
-   category:row[1] || 'Other',
-   prices,
-   stock:{
-    ibadan:Number(row[5] || 0),
-    akwa:Number(row[6] || 0),
-    asaba:Number(row[7] || 0)
-   }
-  });
-  added++;
- });
-
- renderCatalogue();
- event.target.value = '';
- alert(added + ' books imported successfully.');
-});
-
-// PRICE CHANGE REVIEW AND APPROVAL
-
-$('requestPrice').addEventListener('click', () => {
- const book = getBook($('priceBook').value);
- const branch = $('priceBranch').value;
- const newPrice = Number($('newPrice').value);
-
- if (!book || !Number.isFinite(newPrice) || newPrice <= 0) {
-  alert('Select a book and enter a valid new price.');
-  return;
- }
-
- const key = branchKey(branch);
- const oldPrice = book.prices[key];
-
- if (oldPrice === newPrice) {
-  alert('The new price is the same as the current price.');
-  return;
- }
-
- const difference = newPrice - oldPrice;
- const confirmed = confirm(
-  'PRICE CHANGE REVIEW\n\n' +
-  'Book: ' + book.title + '\n' +
-  'Branch: ' + branch + '\n' +
-  'Old price: ' + money(oldPrice) + '\n' +
-  'New price: ' + money(newPrice) + '\n' +
-  'Difference: ' + money(difference) +
-  '\n\nSubmit for admin approval?'
- );
-
- if (!confirmed) return;
-
- requestApproval(
-  'Price Change',
-  book.title + ': ' + money(oldPrice) + ' to ' + money(newPrice),
-  branch,
-  () => {
-   book.prices[key] = newPrice;
-   PADVAP.priceHistory.push({
-    book:book.title,branch,oldPrice,newPrice,
-    date:new Date().toLocaleString()
-   });
-   renderCatalogue();
-  }
- );
-
- $('newPrice').value = '';
- alert('Price change submitted for approval.');
-});
-
-// SALES CART
-
-function renderSaleCart() {
- const body = $('saleCart');
- body.innerHTML = '';
-
- const branch = $('saleBranch').value;
- let subtotal = 0;
-
- saleCart.forEach((item,index) => {
-  const book = getBook(item.bookId);
-  const price = getBookPrice(book,branch);
-  const total = price * item.qty;
-  subtotal += total;
-
-  addRow('saleCart',[
-   safe(book.title),
-   item.qty,
-   money(price),
-   money(total),
-   '<button class="btn danger" data-remove-sale="' + index + '">Remove</button>'
-  ]);
- });
-
- const discount = Number($('saleDiscount').value || 0);
- const grand = Math.max(0,subtotal-discount);
-
- $('saleSubtotal').textContent = money(subtotal);
- $('saleDiscountView').textContent = money(discount);
- $('saleGrandTotal').textContent = money(grand);
-}
-
-$('addSaleBook').addEventListener('click', () => {
- const bookId = $('saleBookSelect').value;
- const qty = Number($('saleBookQty').value);
- const book = getBook(bookId);
-
- if (!book || !Number.isInteger(qty) || qty < 1) {
-  alert('Choose a book and enter a valid quantity.');
-  return;
- }
-
- const branch = $('saleBranch').value;
- const key = branchKey(branch);
- const existing = saleCart.find(x => x.bookId === bookId);
- const required = qty + (existing ? existing.qty : 0);
-
- if (book.stock[key] < required) {
-  alert('Insufficient stock. Available: ' + book.stock[key]);
-  return;
- }
-
- if (existing) existing.qty += qty;
- else saleCart.push({bookId,qty});
-
- renderSaleCart();
- $('saleBookQty').value = 1;
-});
-
-$('saleCart').addEventListener('click', event => {
- const button = event.target.closest('[data-remove-sale]');
- if (!button) return;
- saleCart.splice(Number(button.dataset.removeSale),1);
- renderSaleCart();
-});
-
-$('saleBranch').addEventListener('change', renderSaleCart);
-$('saleDiscount').addEventListener('input', renderSaleCart);
-
-$('clearSale').addEventListener('click', () => {
- saleCart = [];
- renderSaleCart();
- $('saleSearch').value = '';
- $('saleCustomer').value = '';
- $('saleSchoolCode').value = '';
- $('schoolSearch').value = '';
- $('saleDiscount').value = 0;
-});
-
-// SALES SUBMISSION AND INVOICES
-
-$('submitSale').addEventListener('click', () => {
- const school = PADVAP.schools.find(s =>
-  s.code === $('saleSchoolCode').value
- );
-
- if (!school) {
-  alert('Select a registered customer or school.');
-  return;
- }
-
- if (!saleCart.length) {
-  alert('Add at least one book.');
-  return;
- }
-
- const branch = $('saleBranch').value;
- const key = branchKey(branch);
- const items = saleCart.map(item => {
-  const book = getBook(item.bookId);
-  const price = getBookPrice(book,branch);
-  return {
-   bookId:book.id,
-   title:book.title,
-   qty:item.qty,
-   price,
-   total:price*item.qty
-  };
- });
-
- for (const item of items) {
-  if (getBook(item.bookId).stock[key] < item.qty) {
-   alert('Insufficient stock for ' + item.title);
-   return;
-  }
- }
-
- const subtotal = items.reduce((s,x) => s+x.total,0);
- const discount = Number($('saleDiscount').value || 0);
-
- if (discount < 0 || discount > subtotal) {
-  alert('Check the discount amount.');
-  return;
- }
-
- const total = subtotal-discount;
- const payment = $('salePayment').value;
-
- const sale = {
-  invoice:'PAD-INV-' + String(invoiceCounter++).padStart(5,'0'),
-  school,
-  branch,
-  items,
-  subtotal,
-  discount,
-  total,
-  payment,
-  date:new Date().toLocaleString(),
-  status:'Pending'
- };
-
- const confirmSale = confirm(
-  'SALES CONFIRMATION\n\n' +
-  'Customer: ' + school.name + '\n' +
-  'Books: ' + items.length + '\n' +
-  'Subtotal: ' + money(subtotal) + '\n' +
-  'Discount: ' + money(discount) + '\n' +
-  'Total: ' + money(total) + '\n\n' +
-  'Submit this sale for approval?'
- );
-
- if (!confirmSale) return;
-
- requestApproval(
-  'Sale',
-  sale.invoice + ' - ' + school.name + ' - ' + money(total),
-  branch,
-  () => {
-   items.forEach(item => {
-    getBook(item.bookId).stock[key] -= item.qty;
-   });
-
-   sale.status = 'Approved';
-   renderCatalogue();
-   renderSales();
-   renderReceivables();
-   updateDashboard();
-  }
- );
-
- PADVAP.sales.push(sale);
- renderSales();
- saleCart = [];
- renderSaleCart();
-
- alert('Sale submitted. Invoice: ' + sale.invoice);
-});
-
-function renderSales() {
- $('salesTable').innerHTML = '';
-
- PADVAP.sales.forEach((sale,index) => {
-  addRow('salesTable',[
-   safe(sale.invoice),
-   safe(sale.school.name),
-   safe(sale.branch),
-   money(sale.total),
-   '<span class="status ' +
-    (sale.status === 'Approved'?'approved':'') +
-    '">' + safe(sale.status) + '</span>',
-   '<button class="btn light" data-print-sale="' + index + '">Print Invoice</button>'
-  ]);
- });
-}
-
-$('salesTable').addEventListener('click',event => {
- const button = event.target.closest('[data-print-sale]');
- if (!button) return;
- printInvoice(PADVAP.sales[Number(button.dataset.printSale)]);
-});
-
-function printInvoice(sale) {
- if (!sale) return;
-
- const rows = sale.items.map(item =>
-  '<tr><td>' + safe(item.title) + '</td><td>' +
-  item.qty + '</td><td>' + money(item.price) +
-  '</td><td>' + money(item.total) + '</td></tr>'
- ).join('');
-
- const win = window.open('','_blank');
-
- if (!win) {
-  alert('Allow pop-ups to print invoices.');
-  return;
- }
-
- win.document.write(`
- <!DOCTYPE html>
- <html><head><title>${safe(sale.invoice)}</title>
- <style>
- body{font-family:Arial;padding:30px;color:#222}
- h1{color:#14243a}
- table{width:100%;border-collapse:collapse;margin-top:25px}
- th,td{padding:12px;border:1px solid #ddd;text-align:left}
- .total{text-align:right;font-size:20px;font-weight:bold}
- </style></head><body>
- <h1>PADVAP PUBLICATION</h1>
- <p>SALES INVOICE</p>
- <h2>${safe(sale.invoice)}</h2>
- <p><b>Customer:</b> ${safe(sale.school.name)}</p>
- <p><b>School Code:</b> ${safe(sale.school.code)}</p>
- <p><b>Address:</b> ${safe(sale.school.address)}</p>
- <p><b>Branch:</b> ${safe(sale.branch)}</p>
- <p><b>Date:</b> ${safe(sale.date)}</p>
- <table><thead><tr><th>Book</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
- <tbody>${rows}</tbody></table>
- <p class="total">Subtotal: ${money(sale.subtotal)}</p>
- <p class="total">Discount: ${money(sale.discount)}</p>
- <p class="total">TOTAL: ${money(sale.total)}</p>
- <p>Payment: ${safe(sale.payment)}</p>
- <p>Thank you for your patronage.</p>
- <script>window.onload=()=>window.print();<\/script>
- </body></html>
- `);
- win.document.close();
-}
-
-// RECEIVABLES
-
-function renderReceivables() {
- $('receivablesTable').innerHTML = '';
-
- let total = 0;
- let count = 0;
-
- PADVAP.sales.filter(s => s.status === 'Approved').forEach(sale => {
-  const paid = sale.payment === 'Paid' ? sale.total : 0;
-  const balance = sale.total-paid;
-
-  if (balance > 0) {
-   total += balance;
-   count++;
-
-   addRow('receivablesTable',[
-    safe(sale.school.name),
-    safe(sale.invoice),
-    money(sale.total),
-    money(paid),
-    money(balance)
-   ]);
-  }
- });
-
- $('receivableTotal').textContent = money(total);
- $('receivableCount').textContent = count;
-}
-
-// DOWNLOAD HELPERS
-
-function downloadFile(filename,content) {
- const blob = new Blob([content],{type:'text/csv;charset=utf-8;'});
- const url = URL.createObjectURL(blob);
- const a = document.createElement('a');
- a.href = url;
- a.download = filename;
- a.click();
- URL.revokeObjectURL(url);
-}
-
-// INITIAL DISPLAY
-
-renderCatalogue();
-renderSaleCart();
-renderSales();
-renderReceivables();
-
+function saveSettings(){db.settings.prefix=$("invoicePrefix").value.trim()||"PAD-INV-";db.settings.business=$("businessName").value.trim()||"PADVAP PUBLICATION";save();renderAll();alert("Settings saved")}
+renderAll();
 </script>
-// ==========================================
-// PADVAP MANAGEMENT SYSTEM — PART 3
-// Navigation, dashboards, approvals and modules
-// ==========================================
-
-const $ = id => document.getElementById(id);
-
-// ---------- NAVIGATION ----------
-document.querySelectorAll('[data-page]').forEach(button => {
-  button.addEventListener('click', () => {
-    const page = button.dataset.page;
-
-    document.querySelectorAll('.page').forEach(section => {
-      section.style.display = 'none';
-    });
-
-    const selected = document.getElementById(page);
-    if (selected) selected.style.display = 'block';
-
-    document.querySelectorAll('[data-page]').forEach(item => {
-      item.classList.remove('active');
-    });
-    button.classList.add('active');
-
-    if (page === 'dashboard') updateDashboard();
-    if (page === 'approvals') renderApprovals();
-  });
-});
-
-// Show dashboard initially
-document.querySelectorAll('.page').forEach(section => {
-  section.style.display = 'none';
-});
-if ($('dashboard')) $('dashboard').style.display = 'block';
-
-// ---------- DASHBOARD ----------
-function updateDashboard() {
-  const branch = $('dashboardBranch')?.value || 'All';
-
-  const sales = PADVAP.sales.filter(s =>
-    branch === 'All' || s.branch === branch
-  );
-
-  const expenses = PADVAP.expenses.filter(e =>
-    branch === 'All' || e.branch === branch
-  );
-
-  const stock = PADVAP.books.reduce((total, book) => {
-    return total + ['Ibadan', 'Akwa', 'Asaba'].reduce((sum, b) => {
-      if (branch !== 'All' && b !== branch) return sum;
-      return sum + Number(book.stock?.[b] || 0);
-    }, 0);
-  }, 0);
-
-  if ($('dashSales')) {
-    $('dashSales').textContent = money(
-      sales.filter(s => s.status === 'Approved')
-        .reduce((sum, s) => sum + Number(s.total || 0), 0)
-    );
-  }
-
-  if ($('dashExpenses')) {
-    $('dashExpenses').textContent = money(
-      expenses.filter(e => e.status === 'Approved')
-        .reduce((sum, e) => sum + Number(e.amount || 0), 0)
-    );
-  }
-
-  if ($('dashStock')) $('dashStock').textContent = stock;
-  if ($('dashApprovals')) {
-    $('dashApprovals').textContent =
-      PADVAP.approvals.filter(a => a.status === 'Pending').length;
-  }
-
-  if ($('recentActivity')) {
-    $('recentActivity').innerHTML = PADVAP.approvals
-      .slice(-8).reverse().map(a =>
-        `<tr><td>${safe(a.type)}</td>
-        <td>${safe(a.branch)}</td>
-        <td>${safe(a.status)}</td></tr>`
-      ).join('');
-  }
-}
-
-$('dashboardBranch')?.addEventListener('change', updateDashboard);
-
-// ---------- APPROVALS ----------
-function renderApprovals() {
-  if (!$('approvalsTable')) return;
-
-  $('approvalsTable').innerHTML = PADVAP.approvals.map((a, i) => `
-    <tr>
-      <td>${safe(a.type)}</td>
-      <td>${safe(a.branch)}</td>
-      <td>${safe(a.details)}</td>
-      <td>${safe(a.status)}</td>
-      <td>
-        ${a.status === 'Pending' ? `
-          <button onclick="approveRequest(${i})">Approve</button>
-          <button onclick="rejectRequest(${i})">Reject</button>
-        ` : safe(a.approvedBy || '—')}
-      </td>
-    </tr>
-  `).join('');
-}
-
-function approveRequest(index) {
-  const item = PADVAP.approvals[index];
-  if (!item || item.status !== 'Pending') return;
-
-  item.status = 'Approved';
-  item.approvedBy = 'Current Admin';
-  item.approvedAt = new Date().toLocaleString();
-
-  if (typeof item.callback === 'function') {
-    item.callback();
-  }
-
-  renderApprovals();
-  updateDashboard();
-  renderInventory?.();
-}
-
-function rejectRequest(index) {
-  const item = PADVAP.approvals[index];
-  if (!item || item.status !== 'Pending') return;
-
-  item.status = 'Rejected';
-  item.approvedBy = 'Current Admin';
-  item.approvedAt = new Date().toLocaleString();
-
-  renderApprovals();
-  updateDashboard();
-}
-
-// ---------- INVENTORY ADJUSTMENT ----------
-$('submitAdjustment')?.addEventListener('click', () => {
-  const book = PADVAP.books.find(b => b.id == $('adjustBook').value);
-  const branch = $('adjustBranch').value;
-  const qty = Number($('adjustQty').value);
-  const type = $('adjustType').value;
-
-  if (!book || !qty || qty < 1) {
-    alert('Select a book and enter a valid quantity.');
-    return;
-  }
-
-  requestApproval(
-    'Stock Adjustment',
-    `${book.title}: ${type} ${qty} units`,
-    branch,
-    () => {
-      book.stock[branch] = Number(book.stock[branch] || 0) +
-        (type === 'Add' ? qty : -qty);
-      renderInventory();
-      updateDashboard();
-    }
-  );
-
-  alert('Stock adjustment sent for approval.');
-});
-
-// ---------- RETURNS ----------
-$('submitReturn')?.addEventListener('click', () => {
-  const book = PADVAP.books.find(b => b.id == $('returnBook').value);
-  const qty = Number($('returnQty').value);
-  const branch = $('returnBranch').value;
-
-  if (!book || !qty || qty < 1) {
-    alert('Select a book and enter a valid return quantity.');
-    return;
-  }
-
-  const record = {
-    id: 'PAD-RET-' + String(PADVAP.returns.length + 1).padStart(4, '0'),
-    representative: $('returnRep').value,
-    book: book.title,
-    bookId: book.id,
-    branch,
-    qty,
-    condition: $('returnCondition').value,
-    reason: $('returnReason').value,
-    status: 'Pending'
-  };
-
-  PADVAP.returns.push(record);
-
-  requestApproval(
-    'Customer/Rep Return',
-    `${record.book}: ${qty} returned; condition: ${record.condition}`,
-    branch,
-    () => {
-      if (record.condition === 'Saleable') {
-        book.stock[branch] = Number(book.stock[branch] || 0) + qty;
-      }
-      record.status = 'Approved';
-      renderReturns();
-      renderInventory();
-      updateDashboard();
-    }
-  );
-
-  renderReturns();
-  alert('Return submitted for inspection and approval.');
-});
-
-function renderReturns() {
-  if (!$('returnsTable')) return;
-
-  $('returnsTable').innerHTML = PADVAP.returns.map(r => `
-    <tr>
-      <td>${safe(r.id)}</td>
-      <td>${safe(r.representative)}</td>
-      <td>${safe(r.book)}</td>
-      <td>${r.qty}</td>
-      <td>${safe(r.condition)}</td>
-      <td>${safe(r.branch)}</td>
-      <td>${safe(r.status)}</td>
-    </tr>
-  `).join('');
-}
-
-// ---------- PURCHASES ----------
-$('submitPurchase')?.addEventListener('click', () => {
-  const book = PADVAP.books.find(b => b.id == $('purchaseBook').value);
-  const qty = Number($('purchaseQty').value);
-  const cost = Number($('purchaseCost').value);
-  const branch = $('purchaseBranch').value;
-
-  if (!book || qty < 1 || cost < 0) {
-    alert('Enter valid purchase details.');
-    return;
-  }
-
-  const payment = $('purchasePayment').value;
-  const record = {
-    id: 'PAD-PUR-' + String(PADVAP.purchases.length + 1).padStart(4, '0'),
-    supplier: $('purchaseSupplier').value,
-    book: book.title,
-    bookId: book.id,
-    branch,
-    qty,
-    cost,
-    total: qty * cost,
-    payment,
-    status: 'Pending'
-  };
-
-  PADVAP.purchases.push(record);
-
-  requestApproval(
-    'Purchase',
-    `${book.title}: ${qty} units; total ${money(record.total)}`,
-    branch,
-    () => {
-      book.stock[branch] = Number(book.stock[branch] || 0) + qty;
-      record.status = 'Approved';
-      renderPurchases();
-      renderInventory();
-      updateDashboard();
-    }
-  );
-
-  renderPurchases();
-  alert('Purchase submitted for approval.');
-});
-
-function renderPurchases() {
-  if (!$('purchaseTable')) return;
-
-  $('purchaseTable').innerHTML = PADVAP.purchases.map(p => `
-    <tr>
-      <td>${safe(p.id)}</td>
-      <td>${safe(p.supplier)}</td>
-      <td>${safe(p.book)}</td>
-      <td>${p.qty}</td>
-      <td>${money(p.total)}</td>
-      <td>${safe(p.payment)}</td>
-      <td>${safe(p.status)}</td>
-    </tr>
-  `).join('');
-}
-
-// ---------- EXPENSES ----------
-$('submitExpense')?.addEventListener('click', () => {
-  const amount = Number($('expenseAmount').value);
-  if (!amount || amount <= 0) {
-    alert('Enter a valid expense amount.');
-    return;
-  }
-
-  const branch = $('expenseBranch').value;
-  const record = {
-    id: 'PAD-EXP-' + String(PADVAP.expenses.length + 1).padStart(4, '0'),
-    category: $('expenseCategory').value,
-    description: $('expenseDescription').value,
-    amount,
-    branch,
-    status: 'Pending'
-  };
-
-  PADVAP.expenses.push(record);
-
-  requestApproval(
-    'Expense',
-    `${record.category}: ${money(amount)} — ${record.description}`,
-    branch,
-    () => {
-      record.status = 'Approved';
-      renderExpenses();
-      updateDashboard();
-    }
-  );
-
-  renderExpenses();
-  alert('Expense submitted for approval.');
-});
-
-function renderExpenses() {
-  if (!$('expensesTable')) return;
-
-  $('expensesTable').innerHTML = PADVAP.expenses.map(e => `
-    <tr>
-      <td>${safe(e.id)}</td>
-      <td>${safe(e.category)}</td>
-      <td>${safe(e.description)}</td>
-      <td>${safe(e.branch)}</td>
-      <td>${money(e.amount)}</td>
-      <td>${safe(e.status)}</td>
-    </tr>
-  `).join('');
-}
-
-// ---------- STOCK TRANSFERS ----------
-let transferCartItems = [];
-
-$('addTransferBook')?.addEventListener('click', () => {
-  const book = PADVAP.books.find(b => b.id == $('transferBook').value);
-  const qty = Number($('transferQty').value);
-
-  if (!book || qty < 1) {
-    alert('Select a book and enter a valid quantity.');
-    return;
-  }
-
-  transferCartItems.push({ bookId: book.id, title: book.title, qty });
-  renderTransferCart();
-});
-
-function renderTransferCart() {
-  if (!$('transferCart')) return;
-
-  $('transferCart').innerHTML = transferCartItems.map((item, i) => `
-    <div>
-      ${safe(item.title)} — ${item.qty}
-      <button onclick="removeTransferItem(${i})">Remove</button>
-    </div>
-  `).join('');
-}
-
-function removeTransferItem(index) {
-  transferCartItems.splice(index, 1);
-  renderTransferCart();
-}
-
-$('submitTransfer')?.addEventListener('click', () => {
-  const from = $('transferFrom').value;
-  const to = $('transferTo').value;
-
-  if (!['Ibadan', 'Akwa'].includes(from) ||
-      !['Ibadan', 'Akwa'].includes(to) || from === to) {
-    alert('Transfers are only allowed between Ibadan and Akwa.');
-    return;
-  }
-
-  if (!transferCartItems.length) {
-    alert('Add books to the transfer list first.');
-    return;
-  }
-
-  const items = transferCartItems.map(item => ({ ...item }));
-  const insufficient = items.some(item => {
-    const book = PADVAP.books.find(b => b.id == item.bookId);
-    return !book || Number(book.stock[from] || 0) < item.qty;
-  });
-
-  if (insufficient) {
-    alert('Insufficient stock at the sending branch.');
-    return;
-  }
-
-  const record = {
-    id: 'PAD-TRF-' + String(PADVAP.transfers.length + 1).padStart(4, '0'),
-    from,
-    to,
-    items,
-    status: 'Pending'
-  };
-
-  PADVAP.transfers.push(record);
-
-  requestApproval(
-    'Stock Transfer',
-    items.map(i => `${i.title} (${i.qty})`).join(', '),
-    from,
-    () => {
-      items.forEach(item => {
-        const book = PADVAP.books.find(b => b.id == item.bookId);
-        book.stock[from] -= item.qty;
-        book.stock[to] = Number(book.stock[to] || 0) + item.qty;
-      });
-
-      record.status = 'Approved';
-      renderTransfers();
-      renderInventory();
-      updateDashboard();
-    }
-  );
-
-  transferCartItems = [];
-  renderTransferCart();
-  renderTransfers();
-  alert('Transfer submitted for approval.');
-});
-
-function renderTransfers() {
-  if (!$('transfersTable')) return;
-
-  $('transfersTable').innerHTML = PADVAP.transfers.map(t => `
-    <tr>
-      <td>${safe(t.id)}</td>
-      <td>${safe(t.from)}</td>
-      <td>${safe(t.to)}</td>
-      <td>${t.items.map(i => safe(i.title) + ' × ' + i.qty).join('<br>')}</td>
-      <td>${safe(t.status)}</td>
-    </tr>
-  `).join('');
-}
-
-// ---------- STAFF ----------
-$('addStaff')?.addEventListener('click', () => {
-  const name = $('staffName').value.trim();
-  const username = $('staffUsername').value.trim();
-
-  if (!name || !username) {
-    alert('Enter staff name and username.');
-    return;
-  }
-
-  if (PADVAP.staff.some(s => s.username.toLowerCase() === username.toLowerCase())) {
-    alert('That username already exists.');
-    return;
-  }
-
-  const staff = {
-    id: 'PAD-STAFF-' + String(PADVAP.staff.length + 1).padStart(4, '0'),
-    name,
-    username,
-    role: $('staffRole').value,
-    branch: $('staffBranch').value
-  };
-
-  PADVAP.staff.push(staff);
-  renderStaff();
-  alert('Staff record created. Staff ID: ' + staff.id);
-});
-
-function renderStaff() {
-  if (!$('staffTable')) return;
-
-  $('staffTable').innerHTML = PADVAP.staff.map(s => `
-    <tr>
-      <td>${safe(s.id || '—')}</td>
-      <td>${safe(s.name)}</td>
-      <td>${safe(s.username)}</td>
-      <td>${safe(s.role)}</td>
-      <td>${safe(s.branch)}</td>
-    </tr>
-  `).join('');
-}
-
-// ---------- SETUP: ROLE RESTRICTION (DEMO ONLY) ----------
-function applySetupVisibility() {
-  const role = $('currentRole')?.textContent?.trim() || 'Main Admin';
-  const setupButton = document.querySelector('[data-page="setup"]');
-
-  if (setupButton) {
-    setupButton.style.display = role === 'Main Admin' ? '' : 'none';
-  }
-}
-
-// ---------- REFRESH ALL TABLES ----------
-function refreshPADVAP() {
-  renderCatalogue();
-  renderSaleCart();
-  renderSales();
-  renderReceivables();
-  renderInventory();
-  renderReturns();
-  renderPurchases();
-  renderExpenses();
-  renderTransfers();
-  renderStaff();
-  renderApprovals();
-  updateDashboard();
-  applySetupVisibility();
-}
-
-// Fix clearSale if the optional search field is absent
-if (typeof clearSale === 'function') {
-  // No extra search field is required for clearing a sale.
-}
-
-// Initial render
-refreshPADVAP();
-
 </body>
 </html>
