@@ -5,6 +5,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PADVAP PUBLICATION | Management System</title>
+
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+
 <style>
 :root{--navy:#14243a;--blue:#245b91;--gold:#d6a844;--bg:#f3f5f8;--white:#fff;--green:#16845b;--red:#c23d45;--text:#243247;--muted:#718096}
 *{box-sizing:border-box}
@@ -36,19 +41,44 @@ th{background:#f0f3f7;color:#34465d}
 .tablewrap{overflow-x:auto}
 .tag{padding:4px 7px;border-radius:5px;background:#edf1f6;font-size:11px}
 .tag.green{background:#dff5e9;color:#087047}.tag.red{background:#ffe5e5;color:#a52c35}.tag.gold{background:#fff2d2;color:#8a5a00}
-.actions{white-space:nowrap}
 .notice{background:#fff7df;border-left:4px solid var(--gold);padding:12px;margin:12px 0;font-size:13px}
 hr{border:0;border-top:1px solid #e6eaf0;margin:18px 0}
 .hidden{display:none!important}
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{background:white;padding:25px;border-radius:12px;box-shadow:0 4px 20px #172b3d18;width:100%;max-width:420px}
+.login-card h2{color:var(--navy)}
+#loginMessage{font-size:13px;color:var(--red);margin-top:12px}
+#syncStatus{font-size:12px;color:#d9e2ed}
 @media(max-width:720px){.app{display:block}nav{width:100%;display:grid;grid-template-columns:repeat(2,1fr);gap:3px}nav button{font-size:12px;padding:10px;margin:0}main{padding:12px}header h2{font-size:16px}}
 @media print{header,nav,.no-print,.btn{display:none!important}.app{display:block}main{padding:0}.page{display:none!important}#printArea{display:block!important}.card{box-shadow:none}}
 </style>
 </head>
 <body>
+
+<div id="loginScreen">
+ <div class="login-card">
+  <h2>PADVAP PUBLICATION</h2>
+  <p class="muted">Administrator sign in</p>
+  <label>Email address</label>
+  <input id="loginEmail" type="email" autocomplete="username" placeholder="Enter administrator email">
+  <label>Password</label>
+  <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter password">
+  <button class="btn green" id="loginButton" style="width:100%;margin:15px 0 5px">Sign In</button>
+  <p id="loginMessage"></p>
+  <p class="muted">Use the administrator account already created in Firebase Authentication.</p>
+ </div>
+</div>
+
+<div id="systemScreen" class="hidden">
 <header>
  <div><h2>PADVAP PUBLICATION</h2><small>Business Management System</small></div>
- <div><small id="currentUser">Demo administrator</small></div>
+ <div>
+  <small id="currentUser">Administrator</small><br>
+  <small id="syncStatus">Connecting...</small><br>
+  <button class="btn gray" onclick="logout()">Sign Out</button>
+ </div>
 </header>
+
 <div class="app">
 <nav id="menu">
 <button class="active" onclick="showPage('dashboard',this)">Dashboard</button>
@@ -83,7 +113,7 @@ hr{border:0;border-top:1px solid #e6eaf0;margin:18px 0}
 
 <section id="sales" class="page">
 <h2>Sales & Invoices</h2>
-<div class="notice">Select a registered school and book. Prices are automatically loaded from the selected branch's catalogue. Sales require approval before stock is deducted.</div>
+<div class="notice">Select a registered school and book. Prices are loaded from the selected branch catalogue. Sales require approval before stock is deducted.</div>
 <div class="card">
 <h3>Create Sale</h3>
 <div class="formgrid">
@@ -91,8 +121,7 @@ hr{border:0;border-top:1px solid #e6eaf0;margin:18px 0}
 <div><label>School / Customer</label><input id="saleCustomerSearch" list="schoolOptions" placeholder="Search school name or code"><datalist id="schoolOptions"></datalist></div>
 <div><label>Sales Representative</label><select id="saleRep"></select></div>
 </div>
-<hr>
-<h3>Add Books</h3>
+<hr><h3>Add Books</h3>
 <div class="formgrid">
 <div><label>Book</label><select id="saleBook"></select></div>
 <div><label>Quantity</label><input id="saleQty" type="number" min="1" value="1"></div>
@@ -117,8 +146,7 @@ hr{border:0;border-top:1px solid #e6eaf0;margin:18px 0}
 
 <section id="returns" class="page">
 <h2>Goods Returns</h2>
-<div class="card">
-<h3>Receive Returned Books</h3>
+<div class="card"><h3>Receive Returned Books</h3>
 <div class="formgrid">
 <div><label>Branch</label><select id="returnBranch"><option value="ibadan">Head Office – Ibadan</option><option value="akwa">Akwa Branch</option><option value="asaba">Asaba Branch</option></select></div>
 <div><label>Sales Representative</label><select id="returnRep"></select></div>
@@ -136,8 +164,7 @@ hr{border:0;border-top:1px solid #e6eaf0;margin:18px 0}
 <section id="inventory" class="page">
 <h2>Inventory Management</h2>
 <div class="card"><h3>Stock by Branch</h3><div class="tablewrap"><table><thead><tr><th>Book</th><th>Branch</th><th>Quantity</th><th>Price</th><th></th></tr></thead><tbody id="inventoryTable"></tbody></table></div></div>
-<div class="card">
-<h3>Request Stock Adjustment</h3>
+<div class="card"><h3>Request Stock Adjustment</h3>
 <div class="formgrid">
 <div><label>Branch</label><select id="adjustBranch"><option value="ibadan">Ibadan</option><option value="akwa">Akwa</option><option value="asaba">Asaba</option></select></div>
 <div><label>Book</label><select id="adjustBook"></select></div>
@@ -146,8 +173,7 @@ hr{border:0;border-top:1px solid #e6eaf0;margin:18px 0}
 <label>Reason</label><input id="adjustReason">
 <button class="btn" onclick="requestAdjustment()">Request Adjustment Approval</button>
 </div>
-<div class="card">
-<h3>Request Price Change</h3>
+<div class="card"><h3>Request Price Change</h3>
 <div class="formgrid">
 <div><label>Book</label><select id="priceBook"></select></div>
 <div><label>Branch</label><select id="priceBranch"><option value="ibadan">Ibadan</option><option value="akwa">Akwa</option><option value="asaba">Asaba</option></select></div>
@@ -159,8 +185,7 @@ hr{border:0;border-top:1px solid #e6eaf0;margin:18px 0}
 
 <section id="purchases" class="page">
 <h2>Purchases & Supplier Payables</h2>
-<div class="card">
-<h3>Record Purchase</h3>
+<div class="card"><h3>Record Purchase</h3>
 <div class="formgrid">
 <div><label>Branch</label><select id="purchaseBranch"><option value="ibadan">Ibadan</option><option value="akwa">Akwa</option><option value="asaba">Asaba</option></select></div>
 <div><label>Supplier Name</label><input id="supplierName"></div>
@@ -177,8 +202,7 @@ hr{border:0;border-top:1px solid #e6eaf0;margin:18px 0}
 
 <section id="expenses" class="page">
 <h2>Expenses Management</h2>
-<div class="card">
-<h3>Record Expense</h3>
+<div class="card"><h3>Record Expense</h3>
 <div class="formgrid">
 <div><label>Branch</label><select id="expenseBranch"><option value="ibadan">Ibadan</option><option value="akwa">Akwa</option><option value="asaba">Asaba</option></select></div>
 <div><label>Category</label><select id="expenseCategory"><option>Transport</option><option>Salary</option><option>Rent</option><option>Utilities</option><option>Printing</option><option>Office Supplies</option><option>Other</option></select></div>
@@ -194,8 +218,7 @@ hr{border:0;border-top:1px solid #e6eaf0;margin:18px 0}
 <section id="transfers" class="page">
 <h2>Stock Transfers</h2>
 <div class="notice">Only Head Office – Ibadan and Akwa Branch can transfer stock between each other. Asaba cannot send or receive inter-branch transfers.</div>
-<div class="card">
-<h3>Create Transfer</h3>
+<div class="card"><h3>Create Transfer</h3>
 <div class="formgrid">
 <div><label>From</label><select id="transferFrom"><option value="ibadan">Ibadan</option><option value="akwa">Akwa</option></select></div>
 <div><label>To</label><select id="transferTo"><option value="akwa">Akwa</option><option value="ibadan">Ibadan</option></select></div>
@@ -211,15 +234,14 @@ hr{border:0;border-top:1px solid #e6eaf0;margin:18px 0}
 
 <section id="approvals" class="page">
 <h2>Pending Approvals</h2>
-<div class="notice">Approval actions in this prototype are demonstration controls. A proper deployment must enforce approval permissions on the server.</div>
+<div class="notice">Administrator-only prototype approval controls. Stronger server-side role enforcement is required before staff rollout.</div>
 <div class="card"><div class="tablewrap"><table><thead><tr><th>Reference</th><th>Type</th><th>Branch</th><th>Details</th><th>Requested By</th><th>Status</th><th>Action</th></tr></thead><tbody id="approvalsTable"></tbody></table></div></div>
 </section>
 
 <section id="staff" class="page">
 <h2>Staff Management</h2>
-<div class="notice">Staff records here are for demonstration. This prototype does not provide secure password-based staff login.</div>
-<div class="card">
-<h3>Add Staff</h3>
+<div class="notice">These are staff directory records, not individual login accounts yet.</div>
+<div class="card"><h3>Add Staff</h3>
 <div class="formgrid">
 <div><label>Full Name</label><input id="staffName"></div>
 <div><label>Username</label><input id="staffUsername"></div>
@@ -234,9 +256,8 @@ hr{border:0;border-top:1px solid #e6eaf0;margin:18px 0}
 
 <section id="setup" class="page">
 <h2>System Setup</h2>
-<div class="notice">Setup controls are available in this demonstration. Restrict these controls to authorized administrators in the production system.</div>
-<div class="card">
-<h3>Register School / Customer</h3>
+<div class="notice">Administrator setup.</div>
+<div class="card"><h3>Register School / Customer</h3>
 <div class="formgrid">
 <div><label>School Name</label><input id="schoolName"></div>
 <div><label>Email</label><input id="schoolEmail" type="email"></div>
@@ -246,8 +267,7 @@ hr{border:0;border-top:1px solid #e6eaf0;margin:18px 0}
 <button class="btn green" onclick="addSchool()">Register School</button>
 <div class="tablewrap"><table><thead><tr><th>School Code</th><th>School Name</th><th>Phone</th><th>Address</th></tr></thead><tbody id="schoolsTable"></tbody></table></div>
 </div>
-<div class="card">
-<h3>Book Catalogue & Branch Pricing</h3>
+<div class="card"><h3>Book Catalogue & Branch Pricing</h3>
 <div class="formgrid">
 <div><label>Book Title</label><input id="bookName"></div>
 <div><label>Ibadan Price (₦)</label><input id="bookIbadan" type="number" min="0"></div>
@@ -261,14 +281,12 @@ hr{border:0;border-top:1px solid #e6eaf0;margin:18px 0}
 <button class="btn gray" onclick="exportCSV('inventory')">Export Inventory CSV</button>
 <div class="tablewrap"><table><thead><tr><th>Book</th><th>Ibadan Price</th><th>Akwa Price</th><th>Asaba Price</th></tr></thead><tbody id="catalogueTable"></tbody></table></div>
 </div>
-<div class="card">
-<h3>Import Book Catalogue CSV</h3>
+<div class="card"><h3>Import Book Catalogue CSV</h3>
 <p class="muted">Columns: title, ibadanPrice, akwaPrice, asabaPrice, ibadanStock, akwaStock, asabaStock</p>
 <input id="csvFile" type="file" accept=".csv,text/csv">
 <button class="btn" onclick="importBooks()">Import CSV</button>
 </div>
-<div class="card">
-<h3>Business Settings</h3>
+<div class="card"><h3>Business Settings</h3>
 <label>Invoice Prefix</label><input id="invoicePrefix" value="PAD-INV-">
 <label>Business Name</label><input id="businessName" value="PADVAP PUBLICATION">
 <button class="btn" onclick="saveSettings()">Save Settings</button>
@@ -282,82 +300,366 @@ hr{border:0;border-top:1px solid #e6eaf0;margin:18px 0}
 
 </main>
 </div>
+</div>
+
 <script>
+const firebaseConfig={
+ apiKey:"AIzaSyDelNKTlPZ_e3lEmTZEnwFYs84Qwr-ZGYk",
+ authDomain:"padvap-erp-9939d.firebaseapp.com",
+ projectId:"padvap-erp-9939d",
+ storageBucket:"padvap-erp-9939d.firebasestorage.app",
+ messagingSenderId:"91273038153",
+ appId:"1:91273038153:web:ce89890d5af0cc44f2f298",
+ measurementId:"G-8W4MV6JDX4"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const cloudDB=firebase.firestore();
+const ADMIN_UID="FtWeH8rcBshUqFdEEqDjAcPJyg02";
+const cloudDoc=cloudDB.collection("erp").doc("state");
+
 const BRANCHES={ibadan:"Head Office – Ibadan",akwa:"Akwa Branch",asaba:"Asaba Branch"};
 const money=n=>"₦"+Number(n||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fresh=()=>({books:[],schools:[],sales:[],returns:[],purchases:[],expenses:[],transfers:[],staff:[],approvals:[],activity:[],priceHistory:[],settings:{prefix:"PAD-INV-",business:"PADVAP PUBLICATION"},seq:{invoice:1,school:1,staff:1,return:1,transfer:1,credit:1}});
-let db;
-try{db=JSON.parse(localStorage.getItem("padvap_publication_v1"))||fresh()}catch(e){db=fresh()}
-let saleCart=[],transferCart=[];
-function save(){try{localStorage.setItem("padvap_publication_v1",JSON.stringify(db))}catch(e){alert("Could not save. Browser storage may be full or unavailable.")}}
+let db=fresh(),saleCart=[],transferCart=[];
+let signedIn=false,cloudReady=false,loadingCloud=false,saveTimer=null,unsubscribeCloud=null;
+const LOCAL_KEY="padvap_publication_v1";
+
+function localBackup(){try{return JSON.parse(localStorage.getItem(LOCAL_KEY))||fresh()}catch(e){return fresh()}}
+function localSave(){try{localStorage.setItem(LOCAL_KEY,JSON.stringify(db))}catch(e){console.warn("Local backup unavailable",e)}}
+function setSync(s){$("syncStatus").textContent=s}
+function showLoginMessage(s){$("loginMessage").textContent=s}
+function normalizeData(data){
+ const base=fresh();
+ if(!data||typeof data!=="object")return base;
+ Object.keys(base).forEach(k=>{if(data[k]!==undefined)base[k]=data[k]});
+ if(!base.settings)base.settings=fresh().settings;
+ if(!base.seq)base.seq=fresh().seq;
+ return base;
+}
+function save(){
+ if(!signedIn||!cloudReady||loadingCloud)return;
+ localSave();
+ setSync("Saving to cloud...");
+ clearTimeout(saveTimer);
+ saveTimer=setTimeout(async()=>{
+  try{
+   await cloudDoc.set({data:db,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:auth.currentUser.uid});
+   setSync("Cloud synced");
+  }catch(e){
+   console.error(e);
+   setSync("Cloud save failed");
+   alert("Cloud save failed: "+e.message+". Your local browser backup was kept.");
+  }
+ },700);
+}
 function log(s){db.activity.unshift(new Date().toLocaleString()+" — "+s);db.activity=db.activity.slice(0,30)}
-function showPage(id,btn){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));if(btn)btn.classList.add("active");renderAll()}
-function selectOptions(id,items,placeholder="Select book"){let el=$(id);if(!el)return;let old=el.value;el.innerHTML='<option value="">'+placeholder+'</option>'+items.map(x=>`<option value="${esc(x.id)}">${esc(x.name||x.title)}</option>`).join("");if(items.some(x=>x.id===old))el.value=old}
+function showPage(id,btn){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ $(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ renderAll();
+}
+function selectOptions(id,items,placeholder="Select book"){
+ let el=$(id);if(!el)return;let old=el.value;
+ el.innerHTML='<option value="">'+placeholder+'</option>'+items.map(x=>`<option value="${esc(x.id)}">${esc(x.name||x.title)}</option>`).join("");
+ if(items.some(x=>x.id===old))el.value=old;
+}
 function book(id){return db.books.find(x=>x.id===id)}
 function branchPrice(b,branch){return Number(b?.prices?.[branch]||0)}
 function stock(b,branch){return Number(b?.stock?.[branch]||0)}
-function pending(type,branch,details,data){let id="PAD-APR-"+String(db.approvals.length+1).padStart(5,"0");db.approvals.unshift({id,type,branch,details,data,status:"Pending",requester:"Demo Administrator",created:new Date().toISOString()});log(type+" submitted for approval");save();renderAll()}
-function addSchool(){let name=$("schoolName").value.trim();if(!name)return alert("Enter school name");let s={id:"SCH-"+String(db.seq.school++).padStart(4,"0"),name,email:$("schoolEmail").value,phone:$("schoolPhone").value,address:$("schoolAddress").value};db.schools.push(s);log("Registered school "+name);["schoolName","schoolEmail","schoolPhone","schoolAddress"].forEach(id=>$(id).value="");save();renderAll()}
-function addBook(){let name=$("bookName").value.trim();if(!name)return alert("Enter book title");if(db.books.some(b=>b.name.toLowerCase()===name.toLowerCase()))return alert("This book already exists");let b={id:"BK-"+Date.now(),name,prices:{ibadan:+$("bookIbadan").value||0,akwa:+$("bookAkwa").value||0,asaba:+$("bookAsaba").value||0},stock:{ibadan:+$("stockIbadan").value||0,akwa:+$("stockAkwa").value||0,asaba:+$("stockAsaba").value||0}};db.books.push(b);log("Added book "+name);["bookName","bookIbadan","bookAkwa","bookAsaba","stockIbadan","stockAkwa","stockAsaba"].forEach(id=>$(id).value="");save();renderAll()}
-function importBooks(){let f=$("csvFile").files[0];if(!f)return alert("Choose a CSV file");let reader=new FileReader();reader.onload=()=>{let rows=reader.result.split(/\r?\n/).filter(Boolean);let count=0;rows.slice(1).forEach(line=>{let c=line.split(",").map(x=>x.trim().replace(/^"|"$/g,""));if(!c[0])return;db.books.push({id:"BK-"+Date.now()+"-"+count,name:c[0],prices:{ibadan:+c[1]||0,akwa:+c[2]||0,asaba:+c[3]||0},stock:{ibadan:+c[4]||0,akwa:+c[5]||0,asaba:+c[6]||0}});count++});save();renderAll();alert(count+" books imported")};reader.readAsText(f)}
-function addStaff(){let name=$("staffName").value.trim(),username=$("staffUsername").value.trim();if(!name||!username)return alert("Enter name and username");if(db.staff.some(s=>s.username.toLowerCase()===username.toLowerCase()))return alert("Username already exists");db.staff.push({id:"PAD-STF-"+String(db.seq.staff++).padStart(4,"0"),name,username,role:$("staffRole").value,branch:$("staffBranch").value,commission:+$("staffCommission").value||0});log("Added staff "+name);["staffName","staffUsername"].forEach(id=>$(id).value="");save();renderAll()}
-function updateSalePrice(){let b=book($("saleBook").value);$("salePrice").value=b?branchPrice(b,$("saleBranch").value):""}
-$("saleBook").addEventListener("change",updateSalePrice);$("saleBranch").addEventListener("change",updateSalePrice);
-function addSaleItem(){let b=book($("saleBook").value),q=+$("saleQty").value,branch=$("saleBranch").value;if(!b||q<1)return alert("Select a book and valid quantity");if(stock(b,branch)<q)return alert("Insufficient stock. Available: "+stock(b,branch));let found=saleCart.find(x=>x.bookId===b.id);if(found)found.qty+=q;else saleCart.push({bookId:b.id,name:b.name,qty:q,price:branchPrice(b,branch)});renderCart()}
-function saleTotals(){let sub=saleCart.reduce((a,x)=>a+x.qty*x.price,0),v=Math.max(0,+$("discountValue").value||0),d=$("discountType").value==="percent"?sub*Math.min(v,100)/100:Math.min(v,sub);return{sub,d,total:Math.max(0,sub-d)}}
-function renderCart(){let t=saleTotals();$("saleCart").innerHTML=saleCart.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${money(x.qty*x.price)}</td><td><button class="btn red" onclick="saleCart.splice(${i},1);renderCart()">Remove</button></td></tr>`).join("");$("saleSubtotal").textContent=money(t.sub);$("saleDiscount").textContent=money(t.d);$("saleTotal").textContent=money(t.total)}
-$("discountType").addEventListener("change",renderCart);$("discountValue").addEventListener("input",renderCart);
-function clearSale(){saleCart=[];$("saleCustomerSearch").value="";$("salePaid").value=0;renderCart()}
-function submitSale(){if(!saleCart.length)return alert("Add at least one book");let query=$("saleCustomerSearch").value.trim().toLowerCase(),school=db.schools.find(s=>s.id.toLowerCase()===query||s.name.toLowerCase()===query);if(!school)return alert("Select a registered school by name or school code");let branch=$("saleBranch").value;for(let x of saleCart)if(stock(book(x.bookId),branch)<x.qty)return alert("Insufficient stock for "+x.name);let t=saleTotals(),paid=+$("salePaid").value||0;if(paid>t.total)return alert("Amount paid cannot exceed sale total");let sale={id:db.settings.prefix+String(db.seq.invoice++).padStart(5,"0"),schoolId:school.id,school:school.name,branch,items:JSON.parse(JSON.stringify(saleCart)),subtotal:t.sub,discount:t.d,total:t.total,paid,balance:t.total-paid,method:$("saleMethod").value,status:"Pending",created:new Date().toISOString()};pending("Sale",branch,"Invoice "+sale.id+" — "+school.name,{sale});clearSale()}
-function submitReturn(){let b=book($("returnBook").value),q=+$("returnQty").value;if(!b||q<1)return alert("Select a book and valid quantity");let r={id:"PAD-RET-"+String(db.seq.return++).padStart(4,"0"),branch:$("returnBranch").value,rep:$("returnRep").value,bookId:b.id,book:b.name,qty:q,condition:$("returnCondition").value,invoice:$("returnInvoice").value,reason:$("returnReason").value,status:"Pending"};db.returns.unshift(r);pending("Return",r.branch,r.book+" × "+q,{returnId:r.id});save();renderAll();$("returnReason").value=""}
-function requestAdjustment(){let b=book($("adjustBook").value),q=+$("adjustQty").value;if(!b||!q)return alert("Select a book and enter a non-zero adjustment");let branch=$("adjustBranch").value;if(stock(b,branch)+q<0)return alert("Adjustment would make stock negative");pending("Stock Adjustment",branch,b.name+" adjustment: "+q+" — "+$("adjustReason").value,{bookId:b.id,qty:q})}
-function requestPriceChange(){let b=book($("priceBook").value),branch=$("priceBranch").value,p=+$("newPrice").value;if(!b||p<0||$("newPrice").value==="")return alert("Select a book and enter a valid price");pending("Price Change",branch,b.name+" new price "+money(p),{bookId:b.id,price:p})}
-function submitPurchase(){let b=book($("purchaseBook").value),q=+$("purchaseQty").value,c=+$("purchaseCost").value,paid=+$("purchasePaid").value;if(!$("supplierName").value.trim()||!b||q<1||c<=0||paid>c)return alert("Complete the purchase details correctly");let p={id:"PUR-"+Date.now(),supplier:$("supplierName").value,bookId:b.id,book:b.name,branch:$("purchaseBranch").value,qty:q,cost:c,paid,due:$("purchaseDue").value,status:"Pending"};db.purchases.unshift(p);pending("Purchase",p.branch,p.supplier+" — "+b.name+" × "+q,{purchaseId:p.id});save();renderAll()}
-function submitExpense(){let a=+$("expenseAmount").value;if(a<=0)return alert("Enter a valid amount");let e={id:"EXP-"+Date.now(),branch:$("expenseBranch").value,category:$("expenseCategory").value,amount:a,payment:$("expensePayment").value,description:$("expenseDescription").value,status:"Pending"};db.expenses.unshift(e);pending("Expense",e.branch,e.category+" — "+money(a),{expenseId:e.id});save();renderAll()}
-function addTransferItem(){let b=book($("transferBook").value),q=+$("transferQty").value;if(!b||q<1)return alert("Select a book and quantity");let from=$("transferFrom").value;if(stock(b,from)<q)return alert("Insufficient stock at sending branch");let x=transferCart.find(i=>i.bookId===b.id);if(x)x.qty+=q;else transferCart.push({bookId:b.id,name:b.name,qty:q});renderTransferCart()}
-function renderTransferCart(){$("transferCart").innerHTML=transferCart.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td><button class="btn red" onclick="transferCart.splice(${i},1);renderTransferCart()">Remove</button></td></tr>`).join("")}
-function submitTransfer(){let from=$("transferFrom").value,to=$("transferTo").value;if(from===to||!transferCart.length)return alert("Choose two different branches and add books");for(let x of transferCart)if(stock(book(x.bookId),from)<x.qty)return alert("Insufficient stock for "+x.name);let tr={id:"PAD-TR-"+String(db.seq.transfer++).padStart(4,"0"),from,to,items:JSON.parse(JSON.stringify(transferCart)),status:"Pending"};db.transfers.unshift(tr);pending("Transfer",from,BRANCHES[from]+" to "+BRANCHES[to],{transferId:tr.id});transferCart=[];renderTransferCart();save();renderAll()}
-function approve(id,yes){let a=db.approvals.find(x=>x.id===id);if(!a||a.status!=="Pending")return;if(a.requester==="Demo Administrator"&&yes){if(!confirm("Demo notice: requester and approver are both the demo administrator. In production, self-approval must be blocked. Continue with this prototype action?"))return}
-if(!yes){a.status="Rejected"}else{let d=a.data||{};
-if(a.type==="Sale"){let s=d.sale;for(let x of s.items){let b=book(x.bookId);if(!b||stock(b,s.branch)<x.qty)return alert("Stock changed. Cannot approve sale.");}s.items.forEach(x=>book(x.bookId).stock[s.branch]-=x.qty);s.status="Approved";db.sales.unshift(s)}
-if(a.type==="Return"){let r=db.returns.find(x=>x.id===d.returnId);if(r){r.status="Approved";if(r.condition==="saleable")book(r.bookId).stock[r.branch]+=r.qty}}
-if(a.type==="Stock Adjustment"){let b=book(d.bookId);if(!b||stock(b,a.branch)+d.qty<0)return alert("Cannot approve negative stock");b.stock[a.branch]+=d.qty}
-if(a.type==="Price Change"){let b=book(d.bookId);if(b){let old=b.prices[a.branch];b.prices[a.branch]=d.price;db.priceHistory.unshift({book:b.name,branch:a.branch,old,new:d.price,date:new Date().toLocaleString()})}}
-if(a.type==="Purchase"){let p=db.purchases.find(x=>x.id===d.purchaseId);if(p){book(p.bookId).stock[p.branch]+=p.qty;p.status="Approved"}}
-if(a.type==="Expense"){let e=db.expenses.find(x=>x.id===d.expenseId);if(e)e.status="Approved"}
-if(a.type==="Transfer"){let tr=db.transfers.find(x=>x.id===d.transferId);if(tr){for(let x of tr.items)if(stock(book(x.bookId),tr.from)<x.qty)return alert("Insufficient stock to complete transfer");tr.items.forEach(x=>{book(x.bookId).stock[tr.from]-=x.qty;book(x.bookId).stock[tr.to]+=x.qty});tr.status="Approved"}}
-a.status="Approved";a.approver="Demo Administrator";a.approvedAt=new Date().toISOString()}
-log((yes?"Approved ":"Rejected ")+a.type+" "+a.id);save();renderAll()}
-function invoice(id){let s=db.sales.find(x=>x.id===id);if(!s)return;showPage("printArea");$("invoiceContent").innerHTML=`<h2>${esc(db.settings.business)}</h2><p>Invoice: <strong>${esc(s.id)}</strong><br>Date: ${new Date(s.created).toLocaleString()}<br>School: ${esc(s.school)}<br>School Code: ${esc(s.schoolId)}<br>Branch: ${esc(BRANCHES[s.branch])}</p><hr><table><thead><tr><th>Book</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead><tbody>${s.items.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${money(x.qty*x.price)}</td></tr>`).join("")}</tbody></table><h3>Subtotal: ${money(s.subtotal)}</h3><h3>Discount: ${money(s.discount)}</h3><h2>Total: ${money(s.total)}</h2><p>Paid: ${money(s.paid)}<br>Balance: ${money(s.balance)}<br>Payment method: ${esc(s.method)}<br>Status: ${esc(s.status)}</p><p>Thank you for your business.</p>`}
-function exportCSV(type){let rows=[],filename=type+".csv";if(type==="expenses"){rows=[["Branch","Category","Description","Amount","Payment","Status"],...db.expenses.map(x=>[BRANCHES[x.branch],x.category,x.description,x.amount,x.payment,x.status])]}else{rows=[["Book","Branch","Quantity","Price"],...db.books.flatMap(b=>Object.keys(BRANCHES).map(k=>[b.name,BRANCHES[k],b.stock[k],b.prices[k]]))]}let csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv"})),a=document.createElement("a");a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url)}
-function renderAll(){
-let reps=db.staff.filter(s=>s.role==="Sales Representative");["saleRep","returnRep"].forEach(id=>{let el=$(id),v=el.value;el.innerHTML='<option value="">Select representative</option>'+reps.map(s=>`<option>${esc(s.name)}</option>`).join("");el.value=v});
-["saleBook","returnBook","adjustBook","priceBook","purchaseBook","transferBook"].forEach(id=>selectOptions(id,db.books));
-$("schoolOptions").innerHTML=db.schools.map(s=>`<option value="${esc(s.name)}">${esc(s.id)}</option><option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
-$("salesTable").innerHTML=db.sales.map(s=>`<tr><td>${esc(s.id)}</td><td>${esc(s.school)}</td><td>${esc(BRANCHES[s.branch])}</td><td>${money(s.total)}</td><td>${money(s.paid)}</td><td>${money(s.balance)}</td><td><span class="tag green">${s.status}</span></td><td><button class="btn" onclick="invoice('${s.id}')">Invoice</button></td></tr>`).join("");
-$("returnsTable").innerHTML=db.returns.map(r=>`<tr><td>${r.id}</td><td>${BRANCHES[r.branch]}</td><td>${esc(r.book)}</td><td>${r.qty}</td><td>${r.condition}</td><td>${r.status}</td></tr>`).join("");
-$("inventoryTable").innerHTML=db.books.flatMap(b=>Object.keys(BRANCHES).map(k=>`<tr><td>${esc(b.name)}</td><td>${BRANCHES[k]}</td><td>${stock(b,k)}</td><td>${money(branchPrice(b,k))}</td><td>${stock(b,k)<=5?'<span class="tag red">Low stock</span>':''}</td></tr>`)).join("");
-$("catalogueTable").innerHTML=db.books.map(b=>`<tr><td>${esc(b.name)}</td><td>${money(b.prices.ibadan)}</td><td>${money(b.prices.akwa)}</td><td>${money(b.prices.asaba)}</td></tr>`).join("");
-$("schoolsTable").innerHTML=db.schools.map(s=>`<tr><td>${s.id}</td><td>${esc(s.name)}</td><td>${esc(s.phone)}</td><td>${esc(s.address)}</td></tr>`).join("");
-$("staffTable").innerHTML=db.staff.map(s=>`<tr><td>${s.id}</td><td>${esc(s.name)}</td><td>${esc(s.username)}</td><td>${esc(s.role)}</td><td>${BRANCHES[s.branch]}</td><td>${money(s.commission)}</td></tr>`).join("");
-$("purchasesTable").innerHTML=db.purchases.map(p=>`<tr><td>${esc(p.supplier)}</td><td>${esc(p.book)}</td><td>${BRANCHES[p.branch]}</td><td>${money(p.cost)}</td><td>${money(p.paid)}</td><td>${money(p.cost-p.paid)}</td><td>${p.status}</td></tr>`).join("");
-$("expensesTable").innerHTML=db.expenses.map(e=>`<tr><td>${BRANCHES[e.branch]}</td><td>${e.category}</td><td>${esc(e.description)}</td><td>${money(e.amount)}</td><td>${e.payment}</td><td>${e.status}</td></tr>`).join("");
-$("transfersTable").innerHTML=db.transfers.map(t=>`<tr><td>${t.id}</td><td>${BRANCHES[t.from]}</td><td>${BRANCHES[t.to]}</td><td>${t.items.map(x=>esc(x.name)+" × "+x.qty).join(", ")}</td><td>${t.status}</td></tr>`).join("");
-$("approvalsTable").innerHTML=db.approvals.map(a=>`<tr><td>${a.id}</td><td>${a.type}</td><td>${BRANCHES[a.branch]||a.branch}</td><td>${esc(a.details)}</td><td>${esc(a.requester)}</td><td>${a.status}</td><td>${a.status==="Pending"?`<button class="btn green" onclick="approve('${a.id}',true)">Approve</button><button class="btn red" onclick="approve('${a.id}',false)">Reject</button>`:"—"}</td></tr>`).join("");
-let filter=$("dashBranch").value,within=x=>filter==="all"||x.branch===filter;
-let sales=db.sales.filter(s=>s.status==="Approved"&&within(s)).reduce((n,s)=>n+s.total,0);
-let expenses=db.expenses.filter(e=>e.status==="Approved"&&within(e)).reduce((n,e)=>n+e.amount,0);
-let receivables=db.sales.filter(s=>s.status==="Approved"&&within(s)).reduce((n,s)=>n+s.balance,0);
-let payables=db.purchases.filter(p=>p.status==="Approved"&&within(p)).reduce((n,p)=>n+p.cost-p.paid,0);
-$("dashSales").textContent=money(sales);$("dashExpenses").textContent=money(expenses);$("dashReceivables").textContent=money(receivables);$("dashPayables").textContent=money(payables);$("dashPending").textContent=db.approvals.filter(a=>a.status==="Pending").length;$("dashSchools").textContent=db.schools.length;
-$("branchOverview").innerHTML=Object.keys(BRANCHES).map(k=>`<tr><td>${BRANCHES[k]}</td><td>${money(db.sales.filter(s=>s.branch===k&&s.status==="Approved").reduce((n,s)=>n+s.total,0))}</td><td>${money(db.expenses.filter(e=>e.branch===k&&e.status==="Approved").reduce((n,e)=>n+e.amount,0))}</td><td>${db.books.reduce((n,b)=>n+stock(b,k),0)}</td></tr>`).join("");
-$("activityLog").innerHTML=db.activity.slice(0,12).map(x=>"<p>"+esc(x)+"</p>").join("")||"No activity yet.";
-$("invoicePrefix").value=db.settings.prefix;$("businessName").value=db.settings.business;
+
+function pending(type,branch,details,data){
+ let id="PAD-APR-"+String(db.approvals.length+1).padStart(5,"0");
+ db.approvals.unshift({id,type,branch,details,data,status:"Pending",requester:"Administrator",created:new Date().toISOString()});
+ log(type+" submitted for approval");save();renderAll();
 }
-function saveSettings(){db.settings.prefix=$("invoicePrefix").value.trim()||"PAD-INV-";db.settings.business=$("businessName").value.trim()||"PADVAP PUBLICATION";save();renderAll();alert("Settings saved")}
-renderAll();
+function addSchool(){
+ let name=$("schoolName").value.trim();if(!name)return alert("Enter school name");
+ let s={id:"SCH-"+String(db.seq.school++).padStart(4,"0"),name,email:$("schoolEmail").value,phone:$("schoolPhone").value,address:$("schoolAddress").value};
+ db.schools.push(s);log("Registered school "+name);
+ ["schoolName","schoolEmail","schoolPhone","schoolAddress"].forEach(id=>$(id).value="");
+ save();renderAll();
+}
+function addBook(){
+ let name=$("bookName").value.trim();if(!name)return alert("Enter book title");
+ if(db.books.some(b=>b.name.toLowerCase()===name.toLowerCase()))return alert("This book already exists");
+ let b={id:"BK-"+Date.now(),name,prices:{ibadan:+$("bookIbadan").value||0,akwa:+$("bookAkwa").value||0,asaba:+$("bookAsaba").value||0},stock:{ibadan:+$("stockIbadan").value||0,akwa:+$("stockAkwa").value||0,asaba:+$("stockAsaba").value||0}};
+ db.books.push(b);log("Added book "+name);
+ ["bookName","bookIbadan","bookAkwa","bookAsaba","stockIbadan","stockAkwa","stockAsaba"].forEach(id=>$(id).value="");
+ save();renderAll();
+}
+function importBooks(){
+ let f=$("csvFile").files[0];if(!f)return alert("Choose a CSV file");
+ let reader=new FileReader();
+ reader.onload=()=>{
+  let rows=reader.result.split(/\r?\n/).filter(Boolean),count=0;
+  rows.slice(1).forEach(line=>{
+   let c=line.split(",").map(x=>x.trim().replace(/^"|"$/g,""));
+   if(!c[0])return;
+   db.books.push({id:"BK-"+Date.now()+"-"+count,name:c[0],prices:{ibadan:+c[1]||0,akwa:+c[2]||0,asaba:+c[3]||0},stock:{ibadan:+c[4]||0,akwa:+c[5]||0,asaba:+c[6]||0}});
+   count++;
+  });
+  save();renderAll();alert(count+" books imported");
+ };
+ reader.readAsText(f);
+}
+function addStaff(){
+ let name=$("staffName").value.trim(),username=$("staffUsername").value.trim();
+ if(!name||!username)return alert("Enter name and username");
+ if(db.staff.some(s=>s.username.toLowerCase()===username.toLowerCase()))return alert("Username already exists");
+ db.staff.push({id:"PAD-STF-"+String(db.seq.staff++).padStart(4,"0"),name,username,role:$("staffRole").value,branch:$("staffBranch").value,commission:+$("staffCommission").value||0});
+ log("Added staff "+name);["staffName","staffUsername"].forEach(id=>$(id).value="");save();renderAll();
+}
+function updateSalePrice(){
+ let b=book($("saleBook").value);
+ $("salePrice").value=b?branchPrice(b,$("saleBranch").value):"";
+}
+$("saleBook").addEventListener("change",updateSalePrice);
+$("saleBranch").addEventListener("change",updateSalePrice);
+
+function addSaleItem(){
+ let b=book($("saleBook").value),q=+$("saleQty").value,branch=$("saleBranch").value;
+ if(!b||q<1)return alert("Select a book and valid quantity");
+ if(stock(b,branch)<q)return alert("Insufficient stock. Available: "+stock(b,branch));
+ let found=saleCart.find(x=>x.bookId===b.id);
+ if(found)found.qty+=q;else saleCart.push({bookId:b.id,name:b.name,qty:q,price:branchPrice(b,branch)});
+ renderCart();
+}
+function saleTotals(){
+ let sub=saleCart.reduce((a,x)=>a+x.qty*x.price,0),v=Math.max(0,+$("discountValue").value||0);
+ let d=$("discountType").value==="percent"?sub*Math.min(v,100)/100:Math.min(v,sub);
+ return{sub,d,total:Math.max(0,sub-d)};
+}
+function renderCart(){
+ let t=saleTotals();
+ $("saleCart").innerHTML=saleCart.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${money(x.qty*x.price)}</td><td><button class="btn red" onclick="saleCart.splice(${i},1);renderCart()">Remove</button></td></tr>`).join("");
+ $("saleSubtotal").textContent=money(t.sub);$("saleDiscount").textContent=money(t.d);$("saleTotal").textContent=money(t.total);
+}
+$("discountType").addEventListener("change",renderCart);
+$("discountValue").addEventListener("input",renderCart);
+function clearSale(){saleCart=[];$("saleCustomerSearch").value="";$("salePaid").value=0;renderCart()}
+function submitSale(){
+ if(!saleCart.length)return alert("Add at least one book");
+ let query=$("saleCustomerSearch").value.trim().toLowerCase();
+ let school=db.schools.find(s=>s.id.toLowerCase()===query||s.name.toLowerCase()===query);
+ if(!school)return alert("Select a registered school by name or school code");
+ let branch=$("saleBranch").value;
+ for(let x of saleCart)if(stock(book(x.bookId),branch)<x.qty)return alert("Insufficient stock for "+x.name);
+ let t=saleTotals(),paid=+$("salePaid").value||0;
+ if(paid>t.total)return alert("Amount paid cannot exceed sale total");
+ let sale={id:db.settings.prefix+String(db.seq.invoice++).padStart(5,"0"),schoolId:school.id,school:school.name,branch,items:JSON.parse(JSON.stringify(saleCart)),subtotal:t.sub,discount:t.d,total:t.total,paid,balance:t.total-paid,method:$("saleMethod").value,status:"Pending",created:new Date().toISOString()};
+ pending("Sale",branch,"Invoice "+sale.id+" — "+school.name,{sale});clearSale();
+}
+function submitReturn(){
+ let b=book($("returnBook").value),q=+$("returnQty").value;
+ if(!b||q<1)return alert("Select a book and valid quantity");
+ let r={id:"PAD-RET-"+String(db.seq.return++).padStart(4,"0"),branch:$("returnBranch").value,rep:$("returnRep").value,bookId:b.id,book:b.name,qty:q,condition:$("returnCondition").value,invoice:$("returnInvoice").value,reason:$("returnReason").value,status:"Pending"};
+ db.returns.unshift(r);pending("Return",r.branch,r.book+" × "+q,{returnId:r.id});save();renderAll();$("returnReason").value="";
+}
+function requestAdjustment(){
+ let b=book($("adjustBook").value),q=+$("adjustQty").value;
+ if(!b||!q)return alert("Select a book and enter a non-zero adjustment");
+ let branch=$("adjustBranch").value;
+ if(stock(b,branch)+q<0)return alert("Adjustment would make stock negative");
+ pending("Stock Adjustment",branch,b.name+" adjustment: "+q+" — "+$("adjustReason").value,{bookId:b.id,qty:q});
+}
+function requestPriceChange(){
+ let b=book($("priceBook").value),branch=$("priceBranch").value,p=+$("newPrice").value;
+ if(!b||p<0||$("newPrice").value==="")return alert("Select a book and enter a valid price");
+ pending("Price Change",branch,b.name+" new price "+money(p),{bookId:b.id,price:p});
+}
+function submitPurchase(){
+ let b=book($("purchaseBook").value),q=+$("purchaseQty").value,c=+$("purchaseCost").value,paid=+$("purchasePaid").value;
+ if(!$("supplierName").value.trim()||!b||q<1||c<=0||paid>c)return alert("Complete the purchase details correctly");
+ let p={id:"PUR-"+Date.now(),supplier:$("supplierName").value,bookId:b.id,book:b.name,branch:$("purchaseBranch").value,qty:q,cost:c,paid,due:$("purchaseDue").value,status:"Pending"};
+ db.purchases.unshift(p);pending("Purchase",p.branch,p.supplier+" — "+b.name+" × "+q,{purchaseId:p.id});save();renderAll();
+}
+function submitExpense(){
+ let a=+$("expenseAmount").value;if(a<=0)return alert("Enter a valid amount");
+ let e={id:"EXP-"+Date.now(),branch:$("expenseBranch").value,category:$("expenseCategory").value,amount:a,payment:$("expensePayment").value,description:$("expenseDescription").value,status:"Pending"};
+ db.expenses.unshift(e);pending("Expense",e.branch,e.category+" — "+money(a),{expenseId:e.id});save();renderAll();
+}
+function addTransferItem(){
+ let b=book($("transferBook").value),q=+$("transferQty").value;
+ if(!b||q<1)return alert("Select a book and quantity");
+ let from=$("transferFrom").value;
+ if(stock(b,from)<q)return alert("Insufficient stock at sending branch");
+ let x=transferCart.find(i=>i.bookId===b.id);
+ if(x)x.qty+=q;else transferCart.push({bookId:b.id,name:b.name,qty:q});
+ renderTransferCart();
+}
+function renderTransferCart(){
+ $("transferCart").innerHTML=transferCart.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td><button class="btn red" onclick="transferCart.splice(${i},1);renderTransferCart()">Remove</button></td></tr>`).join("");
+}
+function submitTransfer(){
+ let from=$("transferFrom").value,to=$("transferTo").value;
+ if(from===to||!transferCart.length)return alert("Choose two different branches and add books");
+ for(let x of transferCart)if(stock(book(x.bookId),from)<x.qty)return alert("Insufficient stock for "+x.name);
+ let tr={id:"PAD-TR-"+String(db.seq.transfer++).padStart(4,"0"),from,to,items:JSON.parse(JSON.stringify(transferCart)),status:"Pending"};
+ db.transfers.unshift(tr);pending("Transfer",from,BRANCHES[from]+" to "+BRANCHES[to],{transferId:tr.id});
+ transferCart=[];renderTransferCart();save();renderAll();
+}
+function approve(id,yes){
+ let a=db.approvals.find(x=>x.id===id);if(!a||a.status!=="Pending")return;
+ if(!yes)a.status="Rejected";
+ else{
+  let d=a.data||{};
+  if(a.type==="Sale"){
+   let s=d.sale;
+   for(let x of s.items){let b=book(x.bookId);if(!b||stock(b,s.branch)<x.qty)return alert("Stock changed. Cannot approve sale.");}
+   s.items.forEach(x=>book(x.bookId).stock[s.branch]-=x.qty);s.status="Approved";db.sales.unshift(s);
+  }
+  if(a.type==="Return"){
+   let r=db.returns.find(x=>x.id===d.returnId);
+   if(r){r.status="Approved";if(r.condition==="saleable")book(r.bookId).stock[r.branch]+=r.qty;}
+  }
+  if(a.type==="Stock Adjustment"){
+   let b=book(d.bookId);if(!b||stock(b,a.branch)+d.qty<0)return alert("Cannot approve negative stock");b.stock[a.branch]+=d.qty;
+  }
+  if(a.type==="Price Change"){
+   let b=book(d.bookId);
+   if(b){let old=b.prices[a.branch];b.prices[a.branch]=d.price;db.priceHistory.unshift({book:b.name,branch:a.branch,old,new:d.price,date:new Date().toLocaleString()});}
+  }
+  if(a.type==="Purchase"){
+   let p=db.purchases.find(x=>x.id===d.purchaseId);
+   if(p){book(p.bookId).stock[p.branch]+=p.qty;p.status="Approved";}
+  }
+  if(a.type==="Expense"){
+   let e=db.expenses.find(x=>x.id===d.expenseId);if(e)e.status="Approved";
+  }
+  if(a.type==="Transfer"){
+   let tr=db.transfers.find(x=>x.id===d.transferId);
+   if(tr){
+    for(let x of tr.items)if(stock(book(x.bookId),tr.from)<x.qty)return alert("Insufficient stock to complete transfer");
+    tr.items.forEach(x=>{book(x.bookId).stock[tr.from]-=x.qty;book(x.bookId).stock[tr.to]+=x.qty;});
+    tr.status="Approved";
+   }
+  }
+  a.status="Approved";a.approver="Administrator";a.approvedAt=new Date().toISOString();
+ }
+ log((yes?"Approved ":"Rejected ")+a.type+" "+a.id);save();renderAll();
+}
+function invoice(id){
+ let s=db.sales.find(x=>x.id===id);if(!s)return;
+ showPage("printArea");
+ $("invoiceContent").innerHTML=`<h2>${esc(db.settings.business)}</h2><p>Invoice: <strong>${esc(s.id)}</strong><br>Date: ${new Date(s.created).toLocaleString()}<br>School: ${esc(s.school)}<br>School Code: ${esc(s.schoolId)}<br>Branch: ${esc(BRANCHES[s.branch])}</p><hr><table><thead><tr><th>Book</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead><tbody>${s.items.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${money(x.qty*x.price)}</td></tr>`).join("")}</tbody></table><h3>Subtotal: ${money(s.subtotal)}</h3><h3>Discount: ${money(s.discount)}</h3><h2>Total: ${money(s.total)}</h2><p>Paid: ${money(s.paid)}<br>Balance: ${money(s.balance)}<br>Payment method: ${esc(s.method)}<br>Status: ${esc(s.status)}</p><p>Thank you for your business.</p>`;
+}
+function exportCSV(type){
+ let rows=[],filename=type+".csv";
+ if(type==="expenses")rows=[["Branch","Category","Description","Amount","Payment","Status"],...db.expenses.map(x=>[BRANCHES[x.branch],x.category,x.description,x.amount,x.payment,x.status])];
+ else rows=[["Book","Branch","Quantity","Price"],...db.books.flatMap(b=>Object.keys(BRANCHES).map(k=>[b.name,BRANCHES[k],b.stock[k],b.prices[k]]))];
+ let csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+ let url=URL.createObjectURL(new Blob([csv],{type:"text/csv"})),a=document.createElement("a");
+ a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);
+}
+function renderAll(){
+ let reps=db.staff.filter(s=>s.role==="Sales Representative");
+ ["saleRep","returnRep"].forEach(id=>{
+  let el=$(id),v=el.value;
+  el.innerHTML='<option value="">Select representative</option>'+reps.map(s=>`<option>${esc(s.name)}</option>`).join("");
+  el.value=v;
+ });
+ ["saleBook","returnBook","adjustBook","priceBook","purchaseBook","transferBook"].forEach(id=>selectOptions(id,db.books));
+ $("schoolOptions").innerHTML=db.schools.map(s=>`<option value="${esc(s.name)}">${esc(s.id)}</option><option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+ $("salesTable").innerHTML=db.sales.map(s=>`<tr><td>${esc(s.id)}</td><td>${esc(s.school)}</td><td>${esc(BRANCHES[s.branch])}</td><td>${money(s.total)}</td><td>${money(s.paid)}</td><td>${money(s.balance)}</td><td><span class="tag green">${s.status}</span></td><td><button class="btn" onclick="invoice('${s.id}')">Invoice</button></td></tr>`).join("");
+ $("returnsTable").innerHTML=db.returns.map(r=>`<tr><td>${esc(r.id)}</td><td>${BRANCHES[r.branch]}</td><td>${esc(r.book)}</td><td>${r.qty}</td><td>${r.condition}</td><td>${r.status}</td></tr>`).join("");
+ $("inventoryTable").innerHTML=db.books.flatMap(b=>Object.keys(BRANCHES).map(k=>`<tr><td>${esc(b.name)}</td><td>${BRANCHES[k]}</td><td>${stock(b,k)}</td><td>${money(branchPrice(b,k))}</td><td>${stock(b,k)<=5?'<span class="tag red">Low stock</span>':''}</td></tr>`)).join("");
+ $("catalogueTable").innerHTML=db.books.map(b=>`<tr><td>${esc(b.name)}</td><td>${money(b.prices.ibadan)}</td><td>${money(b.prices.akwa)}</td><td>${money(b.prices.asaba)}</td></tr>`).join("");
+ $("schoolsTable").innerHTML=db.schools.map(s=>`<tr><td>${s.id}</td><td>${esc(s.name)}</td><td>${esc(s.phone)}</td><td>${esc(s.address)}</td></tr>`).join("");
+ $("staffTable").innerHTML=db.staff.map(s=>`<tr><td>${s.id}</td><td>${esc(s.name)}</td><td>${esc(s.username)}</td><td>${esc(s.role)}</td><td>${BRANCHES[s.branch]}</td><td>${money(s.commission)}</td></tr>`).join("");
+ $("purchasesTable").innerHTML=db.purchases.map(p=>`<tr><td>${esc(p.supplier)}</td><td>${esc(p.book)}</td><td>${BRANCHES[p.branch]}</td><td>${money(p.cost)}</td><td>${money(p.paid)}</td><td>${money(p.cost-p.paid)}</td><td>${p.status}</td></tr>`).join("");
+ $("expensesTable").innerHTML=db.expenses.map(e=>`<tr><td>${BRANCHES[e.branch]}</td><td>${e.category}</td><td>${esc(e.description)}</td><td>${money(e.amount)}</td><td>${e.payment}</td><td>${e.status}</td></tr>`).join("");
+ $("transfersTable").innerHTML=db.transfers.map(t=>`<tr><td>${t.id}</td><td>${BRANCHES[t.from]}</td><td>${BRANCHES[t.to]}</td><td>${t.items.map(x=>esc(x.name)+" × "+x.qty).join(", ")}</td><td>${t.status}</td></tr>`).join("");
+ $("approvalsTable").innerHTML=db.approvals.map(a=>`<tr><td>${a.id}</td><td>${a.type}</td><td>${BRANCHES[a.branch]||a.branch}</td><td>${esc(a.details)}</td><td>${esc(a.requester)}</td><td>${a.status}</td><td>${a.status==="Pending"?`<button class="btn green" onclick="approve('${a.id}',true)">Approve</button><button class="btn red" onclick="approve('${a.id}',false)">Reject</button>`:"—"}</td></tr>`).join("");
+ let filter=$("dashBranch").value,within=x=>filter==="all"||x.branch===filter;
+ let sales=db.sales.filter(s=>s.status==="Approved"&&within(s)).reduce((n,s)=>n+s.total,0);
+ let expenses=db.expenses.filter(e=>e.status==="Approved"&&within(e)).reduce((n,e)=>n+e.amount,0);
+ let receivables=db.sales.filter(s=>s.status==="Approved"&&within(s)).reduce((n,s)=>n+s.balance,0);
+ let payables=db.purchases.filter(p=>p.status==="Approved"&&within(p)).reduce((n,p)=>n+p.cost-p.paid,0);
+ $("dashSales").textContent=money(sales);$("dashExpenses").textContent=money(expenses);$("dashReceivables").textContent=money(receivables);$("dashPayables").textContent=money(payables);
+ $("dashPending").textContent=db.approvals.filter(a=>a.status==="Pending").length;$("dashSchools").textContent=db.schools.length;
+ $("branchOverview").innerHTML=Object.keys(BRANCHES).map(k=>`<tr><td>${BRANCHES[k]}</td><td>${money(db.sales.filter(s=>s.branch===k&&s.status==="Approved").reduce((n,s)=>n+s.total,0))}</td><td>${money(db.expenses.filter(e=>e.branch===k&&e.status==="Approved").reduce((n,e)=>n+e.amount,0))}</td><td>${db.books.reduce((n,b)=>n+stock(b,k),0)}</td></tr>`).join("");
+ $("activityLog").innerHTML=db.activity.slice(0,12).map(x=>"<p>"+esc(x)+"</p>").join("")||"No activity yet.";
+ $("invoicePrefix").value=db.settings.prefix;$("businessName").value=db.settings.business;
+ renderCart();
+}
+function saveSettings(){
+ db.settings.prefix=$("invoicePrefix").value.trim()||"PAD-INV-";
+ db.settings.business=$("businessName").value.trim()||"PADVAP PUBLICATION";
+ save();renderAll();alert("Settings saved");
+}
+
+/* Firebase sign-in and cloud data initialization */
+$("loginButton").addEventListener("click",async()=>{
+ let email=$("loginEmail").value.trim(),password=$("loginPassword").value;
+ if(!email||!password)return showLoginMessage("Enter your email and password.");
+ $("loginButton").disabled=true;$("loginButton").textContent="Signing in...";
+ showLoginMessage("");
+ try{await auth.signInWithEmailAndPassword(email,password);}
+ catch(e){showLoginMessage(e.message);}
+ finally{$("loginButton").disabled=false;$("loginButton").textContent="Sign In";}
+});
+$("loginPassword").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginButton").click()});
+async function logout(){
+ if(unsubscribeCloud){unsubscribeCloud();unsubscribeCloud=null;}
+ cloudReady=false;signedIn=false;
+ await auth.signOut();
+}
+async function startCloudSession(user){
+ if(user.uid!==ADMIN_UID){
+  alert("This account is not authorized as the PADVAP administrator.");
+  await auth.signOut();return;
+ }
+ $("loginScreen").classList.add("hidden");
+ $("systemScreen").classList.remove("hidden");
+ $("currentUser").textContent=user.email+" — Administrator";
+ setSync("Loading cloud records...");
+ try{
+  const snap=await cloudDoc.get();
+  if(snap.exists&&snap.data().data){
+   db=normalizeData(snap.data().data);
+   localSave();
+  }else{
+   db=normalizeData(localBackup());
+   await cloudDoc.set({data:db,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:user.uid});
+  }
+  cloudReady=true;signedIn=true;
+  renderAll();setSync("Cloud connected");
+  if(unsubscribeCloud)unsubscribeCloud();
+  unsubscribeCloud=cloudDoc.onSnapshot(snapshot=>{
+   if(!snapshot.exists||!snapshot.data().data)return;
+   const incoming=normalizeData(snapshot.data().data);
+   if(!loadingCloud){
+    loadingCloud=true;
+    db=incoming;localSave();renderAll();
+    loadingCloud=false;
+    setSync("Cloud synced");
+   }
+  },error=>{
+   console.error(error);setSync("Cloud sync error");
+   alert("Cloud connection error: "+error.message);
+  });
+ }catch(e){
+  console.error(e);setSync("Connection failed");
+  alert("Could not load PADVAP cloud records. Check your Firestore security rules and internet connection. Details: "+e.message);
+  cloudReady=false;signedIn=false;
+ }
+}
+auth.onAuthStateChanged(user=>{
+ if(user)startCloudSession(user);
+ else{
+  signedIn=false;cloudReady=false;
+  if(unsubscribeCloud){unsubscribeCloud();unsubscribeCloud=null;}
+  $("systemScreen").classList.add("hidden");
+  $("loginScreen").classList.remove("hidden");
+  setSync("Signed out");
+ }
+});
 </script>
 </body>
 </html>
